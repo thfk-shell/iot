@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 & TM1650 3D 피지컬 컴퓨팅 시뮬레이터</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- OrbitControls CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts (Pretendard / Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Pretendard:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      user-select: none;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'Fira Code', monospace;
+    }
+    /* Custom Glassmorphism UI */
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-panel-subtle {
+      background: rgba(30, 41, 59, 0.55);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.8);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 1);
+    }
+    /* Range Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #334155;
+      border-radius: 9999px;
+      height: 6px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      border: 2px solid #ffffff;
+      transition: transform 0.1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Pulse glow keyframe */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.9; }
+    }
+    .animate-glow {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden bg-slate-950 text-slate-100">
+
+  <!-- Top Navigation & Title Bar -->
+  <header class="h-14 border-b border-slate-800/80 bg-slate-900/90 backdrop-blur px-4 flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-base shadow-lg shadow-sky-500/20">
+        3D
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+          <span>ESP32 & TM1650 4자리 전광판 인터랙티브 실습실</span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">고교 IoT 실습용</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">단 2가닥 통신선(I2C)으로 제어하는 4자리 7세그먼트 디스플레이 & 센서 응용</p>
+      </div>
+    </div>
+
+    <!-- Quick action buttons -->
+    <div class="flex items-center gap-2 text-xs">
+      <button id="btnSoundToggle" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition flex items-center gap-1.5" title="효과음 켜기/끄기">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden md:inline">효과음</span>
+      </button>
+      <button id="btnResetCamera" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition flex items-center gap-1.5" title="카메라 위치 초기화">
+        <span>🔄</span>
+        <span class="hidden md:inline">시점 리셋</span>
+      </button>
+      <div class="h-4 w-px bg-slate-700"></div>
+      <a href="https://kwakjanghun.github.io/iot/" target="_blank" rel="noopener" class="px-3 py-1 rounded-md bg-sky-600/80 hover:bg-sky-500 text-white font-medium transition shadow flex items-center gap-1">
+        <span>원작 교재 열기</span>
+        <span class="text-[10px]">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Body: 3D Stage & Control Panel -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT: 3D Three.js Interactive Workbench -->
+    <section class="relative flex-1 h-[48vh] lg:h-auto overflow-hidden bg-slate-950" id="canvasContainer">
+      <canvas id="webglCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- 3D Overlay HUD: Camera Presets & Quick Indicators -->
+      <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10 pointer-events-auto">
+        <button onclick="setCameraView('front')" class="px-2.5 py-1 rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-xs border border-slate-700/50 backdrop-blur transition shadow">
+          정면 뷰
+        </button>
+        <button onclick="setCameraView('top')" class="px-2.5 py-1 rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-xs border border-slate-700/50 backdrop-blur transition shadow">
+          상단(탑) 뷰
+        </button>
+        <button onclick="setCameraView('display')" class="px-2.5 py-1 rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-xs border border-slate-700/50 backdrop-blur transition shadow">
+          디스플레이 줌
+        </button>
+        <button onclick="setCameraView('esp32')" class="px-2.5 py-1 rounded-md bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-xs border border-slate-700/50 backdrop-blur transition shadow">
+          ESP32 핀맵 줌
+        </button>
+      </div>
+
+      <!-- 3D Overlay Status Badges -->
+      <div class="absolute bottom-3 left-3 z-10 pointer-events-none flex flex-col gap-1.5 text-xs">
+        <div class="glass-panel px-3 py-1.5 rounded-lg flex items-center gap-2 border border-slate-700/60 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span class="font-medium text-slate-200">ESP32 3V3 전원 공급 중</span>
+          <span class="text-slate-400 font-mono text-[11px]">(3.3V / GND)</span>
+        </div>
+        <div class="glass-panel px-3 py-1.5 rounded-lg flex items-center gap-3 border border-slate-700/60 shadow-lg text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+            <span class="text-slate-300 font-mono">CLK: IO<span id="badgeClkPin">22</span></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            <span class="text-slate-300 font-mono">DIO: IO<span id="badgeDioPin">21</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Virtual Signal Oscilloscope (Visualizing CLK and DIO bitstream) -->
+      <div class="absolute bottom-3 right-3 z-10 glass-panel p-2.5 rounded-xl border border-slate-700/70 shadow-2xl hidden sm:block w-64 pointer-events-auto">
+        <div class="flex items-center justify-between pb-1.5 border-b border-slate-700/40 mb-1.5">
+          <span class="text-[11px] font-bold text-slate-300 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            가상 오실로스코프 (실시간 통신 파형)
+          </span>
+          <span class="text-[9px] text-slate-400 font-mono">I2C BUS</span>
+        </div>
+        <canvas id="scopeCanvas" width="240" height="60" class="w-full h-14 bg-slate-950/80 rounded border border-slate-800"></canvas>
+        <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-1">
+          <span class="text-yellow-400">■ CLK (박자 클록)</span>
+          <span class="text-cyan-400">■ DIO (데이터 신호)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Control Station & ELI5 Learning Panel -->
+    <aside class="w-full lg:w-[460px] xl:w-[500px] h-[52vh] lg:h-auto overflow-y-auto glass-panel border-t lg:border-t-0 lg:border-l border-slate-800/80 flex flex-col shrink-0 z-20">
+      
+      <!-- Tab Header Navigation -->
+      <div class="flex border-b border-slate-800 bg-slate-900/60 p-1.5 gap-1 shrink-0 sticky top-0 z-20 backdrop-blur">
+        <button onclick="switchTab('modes')" id="tabBtn-modes" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow transition flex items-center justify-center gap-1.5">
+          <span>🎮</span>
+          <span>실습 & 조작 모드</span>
+        </button>
+        <button onclick="switchTab('hardware')" id="tabBtn-hardware" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition flex items-center justify-center gap-1.5">
+          <span>⚙️</span>
+          <span>핀 & 하드웨어</span>
+        </button>
+        <button onclick="switchTab('eli5')" id="tabBtn-eli5" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition flex items-center justify-center gap-1.5">
+          <span>💡</span>
+          <span>ELI5 원리 해설</span>
+        </button>
+        <button onclick="switchTab('code')" id="tabBtn-code" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition flex items-center justify-center gap-1.5">
+          <span>📜</span>
+          <span>C++ 코드</span>
+        </button>
+      </div>
+
+      <!-- Tab Content 1: Modes & Interactive Sliders -->
+      <div id="tabContent-modes" class="p-4 space-y-4 flex-1">
+        
+        <!-- Mode Picker Pills -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+            1. 인터랙티브 실습 모드 선택
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <button onclick="setWorkMode('manual')" id="modeBtn-manual" class="p-2.5 rounded-xl border border-sky-500 bg-sky-500/15 text-sky-300 font-semibold text-left transition flex flex-col gap-1">
+              <span class="text-sm">🎯 수동 입력 & 실수</span>
+              <span class="text-[10px] text-slate-400 font-normal">9999, 12.34 소수점</span>
+            </button>
+            <button onclick="setWorkMode('counter')" id="modeBtn-counter" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/40 text-slate-300 font-semibold text-left transition hover:border-slate-600 flex flex-col gap-1">
+              <span class="text-sm">⏱️ 스톱워치 카운터</span>
+              <span class="text-[10px] text-slate-400 font-normal">1초씩 자동 증가/감소</span>
+            </button>
+            <button onclick="setWorkMode('ultrasonic')" id="modeBtn-ultrasonic" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/40 text-slate-300 font-semibold text-left transition hover:border-slate-600 flex flex-col gap-1">
+              <span class="text-sm">🦇 초음파 거리 센서</span>
+              <span class="text-[10px] text-slate-400 font-normal">거리(cm) 실시간 계측</span>
+            </button>
+            <button onclick="setWorkMode('parking')" id="modeBtn-parking" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/40 text-slate-300 font-semibold text-left transition hover:border-slate-600 flex flex-col gap-1">
+              <span class="text-sm">🚗 스마트 주차장</span>
+              <span class="text-[10px] text-slate-400 font-normal">잔여석 카운터 & 만차</span>
+            </button>
+            <button onclick="setWorkMode('segment')" id="modeBtn-segment" class="p-2.5 rounded-xl border border-slate-700 bg-slate-800/40 text-slate-300 font-semibold text-left transition hover:border-slate-600 flex flex-col gap-1 sm:col-span-2">
+              <span class="text-sm">🔬 7세그먼트 낱개 획 진단기</span>
+              <span class="text-[10px] text-slate-400 font-normal">A~G 획 및 DP 점을 낱개로 켜서 2진수 비트 원리 체험</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL A: Manual Input Mode -->
+        <div id="subPanel-manual" class="glass-panel-subtle p-3.5 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-400">수동 값 입력 / 슬라이더</span>
+            <span class="text-[11px] font-mono bg-sky-950/80 px-2 py-0.5 rounded text-sky-300 border border-sky-800">
+              값: <span id="manualValDisplay" class="font-bold">9999</span>
+            </span>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1">
+              <span>슬라이더 조작 (0 ~ 9999)</span>
+            </div>
+            <input type="range" id="sliderManual" min="0" max="9999" value="9999" class="w-full" oninput="onManualSlider(this.value)" />
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input type="text" id="inputManualCustom" value="9999" placeholder="숫자 or 실수 (예: 12.34)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-sky-500" />
+            <button onclick="applyCustomInput()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold shadow transition">
+              전송
+            </button>
+          </div>
+
+          <!-- Quick Preset Buttons -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="text-[11px] text-slate-400 self-center mr-1">추천 값:</span>
+            <button onclick="setPredefinedVal('9999')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-sky-300 border border-slate-700">9999 (원작 소스)</button>
+            <button onclick="setPredefinedVal('2026')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-emerald-300 border border-slate-700">2026 (현재)</button>
+            <button onclick="setPredefinedVal('3.14')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-amber-300 border border-slate-700">3.14 (원주율)</button>
+            <button onclick="setPredefinedVal('12.34')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-purple-300 border border-slate-700">12.34 (소수점)</button>
+            <button onclick="setPredefinedVal('0000')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-400 border border-slate-700">0000</button>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL B: Stopwatch / Counter Mode -->
+        <div id="subPanel-counter" class="glass-panel-subtle p-3.5 rounded-2xl space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400">디지털 카운터 & 스톱워치</span>
+            <span id="counterStatusBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">정지됨</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnCounterStart" onclick="toggleCounter()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1">
+              <span>▶ 시작</span>
+            </button>
+            <button onclick="resetCounter()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition border border-slate-700">
+              초기화 (0)
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs text-slate-400">
+              <span>카운트 속도: <span id="counterSpeedLabel" class="text-emerald-400 font-mono">100ms</span></span>
+              <span>방향:</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" id="sliderCounterSpeed" min="20" max="500" value="100" class="flex-1" oninput="onCounterSpeedChange(this.value)" />
+              <div class="flex bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                <button id="btnCountUp" onclick="setCountDirection(1)" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold">증가(+)</button>
+                <button id="btnCountDown" onclick="setCountDirection(-1)" class="px-2 py-0.5 rounded text-slate-400">감소(-)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL C: Ultrasonic Distance Sensor Mode -->
+        <div id="subPanel-ultrasonic" class="glass-panel-subtle p-3.5 rounded-2xl space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-400">HC-SR04 초음파 거리 센서 연동</span>
+            <span class="text-[11px] font-mono bg-indigo-950/80 px-2 py-0.5 rounded text-indigo-300 border border-indigo-800">
+              측정 거리: <span id="ultrasonicCmDisplay" class="font-bold text-white">45.0</span> cm
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            3D 공간의 가상 벽(장애물) 거리를 조절해 보세요. 센서에서 초음파 펄스가 반사되어 돌아오는 시간으로 거리를 계산하여 전광판에 소수점 한 자리로 표시합니다!
+          </p>
+
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1">
+              <span>장애물 거리 조절 (2cm ~ 200cm)</span>
+              <span id="sliderCmText" class="text-indigo-400 font-mono font-bold">45 cm</span>
+            </div>
+            <input type="range" id="sliderUltrasonic" min="2" max="200" value="45" class="w-full" oninput="onUltrasonicSlider(this.value)" />
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-900/80 p-2 rounded-xl text-[11px] border border-slate-800">
+            <span class="text-slate-400">음파 왕복 시간 (Echo Time):</span>
+            <span id="echoTimeText" class="font-mono text-amber-300 font-bold">2,624 μs</span>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL D: Smart Parking System Mode -->
+        <div id="subPanel-parking" class="glass-panel-subtle p-3.5 rounded-2xl space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-400">스마트 주차장 관제 시스템</span>
+            <span id="parkingBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">여유 있음</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
+              <div class="text-[10px] text-slate-400">총 주차 공간</div>
+              <div class="text-base font-mono font-bold text-slate-200">20 면</div>
+            </div>
+            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
+              <div class="text-[10px] text-slate-400">남은 자리 (전광판 표시)</div>
+              <div id="parkingRemainText" class="text-base font-mono font-bold text-sky-400">15 면</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="carEnter()" class="flex-1 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-semibold shadow transition">
+              🚗 차량 입차 (-1)
+            </button>
+            <button onclick="carExit()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold border border-slate-700 transition">
+              🚙 차량 출차 (+1)
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">남은 자리가 0이 되면 전광판에 <span class="font-mono text-rose-400 font-bold">FULL</span> 문구가 표시되며 경고음이 울립니다.</p>
+        </div>
+
+        <!-- SUB-PANEL E: 7-Segment Individual Segment Diagnostic -->
+        <div id="subPanel-segment" class="glass-panel-subtle p-3.5 rounded-2xl space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-400">7세그먼트 낱개 획(LED) 진단기</span>
+            <span class="text-[10px] text-slate-400">2진수 데이터 체험</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-300">선택 자리:</span>
+            <div class="flex gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+              <button onclick="selectDiagDigit(0)" id="btnDiagDigit-0" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">1번째 자리</button>
+              <button onclick="selectDiagDigit(1)" id="btnDiagDigit-1" class="px-2 py-0.5 rounded text-slate-400">2번째</button>
+              <button onclick="selectDiagDigit(2)" id="btnDiagDigit-2" class="px-2 py-0.5 rounded text-slate-400">3번째</button>
+              <button onclick="selectDiagDigit(3)" id="btnDiagDigit-3" class="px-2 py-0.5 rounded text-slate-400">4번째</button>
+            </div>
+          </div>
+
+          <!-- Segment Toggle Buttons (A to G, DP) -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1">
+            <button onclick="toggleSingleSegment('A')" id="segBtn-A" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">A (상단)</button>
+            <button onclick="toggleSingleSegment('B')" id="segBtn-B" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">B (우상)</button>
+            <button onclick="toggleSingleSegment('C')" id="segBtn-C" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">C (우하)</button>
+            <button onclick="toggleSingleSegment('D')" id="segBtn-D" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">D (하단)</button>
+            <button onclick="toggleSingleSegment('E')" id="segBtn-E" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">E (좌하)</button>
+            <button onclick="toggleSingleSegment('F')" id="segBtn-F" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">F (좌상)</button>
+            <button onclick="toggleSingleSegment('G')" id="segBtn-G" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">G (중앙)</button>
+            <button onclick="toggleSingleSegment('DP')" id="segBtn-DP" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500">DP (점)</button>
+          </div>
+
+          <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 font-mono text-[11px] flex justify-between items-center">
+            <span class="text-slate-400">전송 16진수 바이트:</span>
+            <span id="diagHexByte" class="text-amber-400 font-bold text-sm">0x00</span>
+          </div>
+        </div>
+
+        <!-- Global Parameter: Display Brightness Control (TM1650 1~8) -->
+        <div class="glass-panel-subtle p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">전광판 LED 밝기 (TM1650 내장 PWM)</span>
+            <span class="font-mono text-sky-400 font-bold"><span id="brightnessText">7</span>단계 / 8</span>
+          </div>
+          <input type="range" id="sliderBrightness" min="1" max="8" value="7" class="w-full" oninput="onBrightnessChange(this.value)" />
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>1 (은은한 밝기)</span>
+            <span>8 (최대 밝기)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Hardware & Pin Settings -->
+      <div id="tabContent-hardware" class="p-4 space-y-4 flex-1 hidden">
+        <div class="glass-panel-subtle p-4 rounded-2xl space-y-3">
+          <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+            <span>📌</span>
+            <span>ESP32 GPIO 핀 매핑 변경</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            원작 소스 코드에 정의된 <code class="font-mono text-sky-300 bg-slate-900 px-1 py-0.5 rounded">#define CLK 22</code>와 <code class="font-mono text-cyan-300 bg-slate-900 px-1 py-0.5 rounded">#define DIO 21</code> 핀을 원하는 다른 핀으로 변경할 수 있습니다. 3D 배선 전선과 생성 코드가 즉시 연동됩니다.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs text-yellow-400 font-semibold mb-1">CLK (클록 핀)</label>
+              <select id="selectClkPin" onchange="onPinChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono focus:border-yellow-400">
+                <option value="22" selected>IO22 (I2C 기본 SCL)</option>
+                <option value="18">IO18 (VSPI SCK)</option>
+                <option value="4">IO4 (일반 디지털)</option>
+                <option value="25">IO25 (일반 디지털)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-cyan-400 font-semibold mb-1">DIO (데이터 핀)</label>
+              <select id="selectDioPin" onchange="onPinChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono focus:border-cyan-400">
+                <option value="21" selected>IO21 (I2C 기본 SDA)</option>
+                <option value="19">IO19 (VSPI MISO)</option>
+                <option value="5">IO5 (일반 디지털)</option>
+                <option value="26">IO26 (일반 디지털)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wiring Guide -->
+        <div class="glass-panel-subtle p-4 rounded-2xl space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-200">실물 점퍼선 연결 가이드 (총 4가닥)</h4>
+          <div class="space-y-1.5 text-[11px] font-mono">
+            <div class="flex items-center justify-between p-2 rounded bg-slate-900/80 border border-slate-800">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="text-slate-300">VCC (전원 +)</span>
+              </span>
+              <span class="text-slate-400">→ ESP32 3V3 핀</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded bg-slate-900/80 border border-slate-800">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                <span class="text-slate-300">GND (접지 -)</span>
+              </span>
+              <span class="text-slate-400">→ ESP32 GND 핀</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded bg-slate-900/80 border border-slate-800">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                <span class="text-yellow-300 font-semibold">CLK (클록 신호)</span>
+              </span>
+              <span class="text-yellow-400">→ ESP32 IO<span id="guideClkPin">22</span> 핀</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded bg-slate-900/80 border border-slate-800">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span class="text-cyan-300 font-semibold">DIO (데이터 신호)</span>
+              </span>
+              <span class="text-cyan-400">→ ESP32 IO<span id="guideDioPin">21</span> 핀</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: ELI5 Learning Guide -->
+      <div id="tabContent-eli5" class="p-4 space-y-3.5 flex-1 hidden">
+        <div class="glass-panel-subtle p-3.5 rounded-2xl border-l-4 border-l-sky-500 space-y-1.5">
+          <h4 class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+            <span>🧸</span>
+            <span>ELI5: 왜 전선 2가닥으로 32개 불빛을 켤 수 있을까요?</span>
+          </h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            4자리 숫자판을 다 켜려면 꼬마전구(LED 획)가 총 <strong>32개</strong>(8개 획 × 4자리)나 필요합니다. 만약 직접 연결하면 전선이 30가닥도 넘게 필요해서 보드가 엉망이 되겠죠!
+          </p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            그래서 디스플레이 뒤에 <strong>TM1650이라는 '똑똑한 비서 칩'</strong>을 붙여두었습니다. ESP32는 비서에게 단 2가닥으로만 쪽지를 보냅니다:
+          </p>
+          <div class="bg-slate-900/90 p-2 rounded-lg text-[10px] space-y-1 font-mono text-slate-300 border border-slate-800">
+            <div><strong class="text-yellow-400">CLK (박자 지휘봉):</strong> "하나! 둘! 셋!" 신호에 맞춰 비서에게 박자를 줍니다.</div>
+            <div><strong class="text-cyan-400">DIO (편지 봉투):</strong> 박자에 맞춰 "1번째 칸에 9! 2번째 칸에 9!"라는 디지털 데이터를 보냅니다.</div>
+          </div>
+        </div>
+
+        <div class="glass-panel-subtle p-3.5 rounded-2xl border-l-4 border-l-emerald-500 space-y-1.5">
+          <h4 class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <span>⚡</span>
+            <span>눈을 속이는 초고속 깜빡임 (다이내믹 드라이브)</span>
+          </h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            사실 4자리의 숫자는 <strong>동시에 켜져 있는 것이 아닙니다!</strong> 비서 칩은 1번 자리 켜기 → 2번 자리 켜기 → 3번 자리 켜기 → 4번 자리 켜기를 <strong>1초에 수백 번 이상 초고속으로 번갈아 가며 반복</strong>하고 있습니다.
+          </p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            사람의 눈은 잔상 효과(착시)가 있어서 마치 4칸이 모두 한꺼번에 켜져 있는 것처럼 보이게 됩니다.
+          </p>
+        </div>
+
+        <div class="glass-panel-subtle p-3.5 rounded-2xl border-l-4 border-l-purple-500 space-y-1.5">
+          <h4 class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+            <span>💡</span>
+            <span>`displayFloatNum`의 마법: 소수점 찍기</span>
+          </h4>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            함수 이름에 <strong>Float(실수)</strong>가 들어간 이유는 소수점이 있는 숫자를 자동으로 계산해 주기 때문입니다. <code class="font-mono text-purple-300">12.34</code>를 보내면 비서가 알아서 2번째 칸의 <strong>DP(점) LED</strong>를 켜서 완벽한 소수를 표현합니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tab Content 4: Generated C++ Code -->
+      <div id="tabContent-code" class="p-4 space-y-3 flex-1 flex flex-col hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">현재 조작 상태가 반영된 아두이노 C++ 코드</span>
+          <button onclick="copyGeneratedCode()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-semibold flex items-center gap-1 transition shadow">
+            <span id="copyIcon">📋</span>
+            <span id="copyText">코드 복사</span>
+          </button>
+        </div>
+
+        <pre class="flex-1 bg-slate-950 p-3 rounded-xl border border-slate-800 text-[11px] font-mono-code text-slate-300 overflow-x-auto leading-relaxed" id="codeContainer"><code>/* 로딩 중... */</code></pre>
+      </div>
+
+      <!-- Toast Notification Box (Bottom Center of Aside) -->
+      <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-600 text-white px-4 py-2 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2">
+          <span>✓</span>
+          <span id="toastMessage">클립보드에 코드가 복사되었습니다!</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /* Global Application State */
+    const state = {
+      mode: 'manual',           // 'manual' | 'counter' | 'ultrasonic' | 'parking' | 'segment'
+      manualVal: '9999',
+      clkPin: 22,
+      dioPin: 21,
+      brightness: 7,            // 1 to 8
+      soundEnabled: true,
+      
+      // Counter mode state
+      counterVal: 0,
+      counterRunning: false,
+      counterSpeed: 100,        // ms
+      countDir: 1,              // +1 or -1
+      counterTimer: null,
+
+      // Ultrasonic mode state
+      distanceCm: 45.0,
+
+      // Parking mode state
+      totalParking: 20,
+      occupiedParking: 5,
+
+      // 7-segment diagnostic state
+      diagSelectedDigit: 0,
+      diagSegments: [
+        { A: false, B: false, C: false, D: false, E: false, F: false, G: false, DP: false },
+        { A: false, B: false, C: false, D: false, E: false, F: false, G: false, DP: false },
+        { A: false, B: false, C: false, D: false, E: false, F: false, G: false, DP: false },
+        { A: false, B: false, C: false, D: false, E: false, F: false, G: false, DP: false }
+      ]
+    };
+
+    /* Web Audio Synthesizer (No external audio files needed) */
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine') {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Audio policy ignore
+      }
+    }
+
+    let scene, camera, renderer, controls;
+    let digitMeshes = [];     // 4 digits, each has { A, B, C, D, E, F, G, DP } meshes
+    let wireCurves = [];      // For CLK and DIO data particles
+    let dataParticles = [];   // Visual pulses along wires
+    let ultrasonicGroup, obstacleMesh, soundWaves = [];
+
+    const container = document.getElementById('canvasContainer');
+    const canvas = document.getElementById('webglCanvas');
+
+    function init3D() {
+      // Scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0e17);
+      scene.fog = new THREE.FogExp2(0x0a0e17, 0.018);
+
+      // Camera
+      camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(0, 14, 28);
+
+      // Renderer
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // OrbitControls
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 + 0.05; // don't go too far below table
+      controls.minDistance = 5;
+      controls.maxDistance = 75;
+      controls.target.set(0, 0, 0);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      scene.add(ambientLight);
+
+      const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      mainLight.position.set(12, 25, 18);
+      mainLight.castShadow = true;
+      mainLight.shadow.mapSize.width = 2048;
+      mainLight.shadow.mapSize.height = 2048;
+      mainLight.shadow.bias = -0.0005;
+      scene.add(mainLight);
+
+      const blueRimLight = new THREE.PointLight(0x38bdf8, 1.5, 50);
+      blueRimLight.position.set(-15, 8, -10);
+      scene.add(blueRimLight);
+
+      const redAccentLight = new THREE.PointLight(0xff2244, 0.8, 30);
+      redAccentLight.position.set(5, 5, 2);
+      scene.add(redAccentLight);
+
+      // Laboratory Workbench / Mat
+      buildWorkbench();
+
+      // Hardware Models
+      buildESP32Board();
+      buildTM1650DisplayModule();
+      buildUltrasonicSensor();
+      buildJumperWires();
+
+      // Resize Listener
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function buildWorkbench() {
+      // Table Surface
+      const matGeo = new THREE.BoxGeometry(44, 1, 30);
+      const matMat = new THREE.MeshStandardMaterial({
+        color: 0x111827,
+        roughness: 0.8,
+        metalness: 0.1
+      });
+      const tableMat = new THREE.Mesh(matGeo, matMat);
+      tableMat.position.y = -0.5;
+      tableMat.receiveShadow = true;
+      scene.add(tableMat);
+
+      // Anti-static Grid lines on workbench
+      const grid = new THREE.GridHelper(38, 38, 0x1e293b, 0x1e293b);
+      grid.position.y = 0.01;
+      scene.add(grid);
+    }
+
+    let esp32Group;
+    function buildESP32Board() {
+      esp32Group = new THREE.Group();
+      esp32Group.position.set(-7.5, 0, 1.5);
+
+      // PCB Body
+      const pcbGeo = new THREE.BoxGeometry(7, 0.3, 11);
+      const pcbMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a, // Dark Navy / Matte Black PCB
+        roughness: 0.4,
+        metalness: 0.2
+      });
+      const pcb = new THREE.Mesh(pcbGeo, pcbMat);
+      pcb.position.y = 0.15;
+      pcb.castShadow = true;
+      pcb.receiveShadow = true;
+      esp32Group.add(pcb);
+
+      // ESP-WROOM-32 Metal Shield (Silver Can)
+      const shieldGeo = new THREE.BoxGeometry(4.8, 0.45, 5.2);
+      const shieldMat = new THREE.MeshStandardMaterial({
+        color: 0xd1d5db,
+        roughness: 0.2,
+        metalness: 0.85
+      });
+      const shield = new THREE.Mesh(shieldGeo, shieldMat);
+      shield.position.set(0, 0.4, -1.8);
+      shield.castShadow = true;
+      esp32Group.add(shield);
+
+      // Antenna Area (Gold tracings on dark PCB)
+      const antGeo = new THREE.BoxGeometry(4.8, 0.32, 2.2);
+      const antMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const ant = new THREE.Mesh(antGeo, antMat);
+      ant.position.set(0, 0.2, -4.2);
+      esp32Group.add(ant);
+
+      // USB-C Connector (Front edge)
+      const usbGeo = new THREE.BoxGeometry(2.2, 0.8, 1.4);
+      const usbMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+      const usb = new THREE.Mesh(usbGeo, usbMat);
+      usb.position.set(0, 0.4, 5.2);
+      esp32Group.add(usb);
+
+      // Two Pin Header Rails (Left and Right)
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.2 });
+      for (let side of [-3.1, 3.1]) {
+        const headerBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(0.6, 0.6, 10),
+          new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 })
+        );
+        headerBlock.position.set(side, 0.5, 0);
+        esp32Group.add(headerBlock);
+
+        // Individual Gold Pins
+        for (let z = -4.5; z <= 4.5; z += 0.65) {
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.8, 8), pinMat);
+          pin.position.set(side, 0.9, z);
+          esp32Group.add(pin);
+        }
+      }
+
+      // Red Power LED (Onboard)
+      const pwrLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3, 0.2, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 1 })
+      );
+      pwrLed.position.set(-1.6, 0.4, 4);
+      esp32Group.add(pwrLed);
+
+      // ESP32 Laser Inscription Text Plane
+      const canvasText = document.createElement('canvas');
+      canvasText.width = 256; canvasText.height = 128;
+      const ctx = canvasText.getContext('2d');
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ESP-WROOM-32', 128, 55);
+      ctx.font = '16px monospace';
+      ctx.fillText('Wi-Fi + BT + BLE', 128, 85);
+      const textureText = new THREE.CanvasTexture(canvasText);
+      const labelPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 1.8),
+        new THREE.MeshBasicMaterial({ map: textureText })
+      );
+      labelPlane.rotation.x = -Math.PI / 2;
+      labelPlane.position.set(0, 0.64, -1.8);
+      esp32Group.add(labelPlane);
+
+      scene.add(esp32Group);
+    }
+
+    let displayModuleGroup;
+    let segMaterialOn, segMaterialOff;
+
+    function buildTM1650DisplayModule() {
+      displayModuleGroup = new THREE.Group();
+      displayModuleGroup.position.set(6.5, 0, 1.5);
+
+      // Blue PCB Module Board
+      const modPcbGeo = new THREE.BoxGeometry(13, 0.3, 5.5);
+      const modPcbMat = new THREE.MeshStandardMaterial({
+        color: 0x1e3a8a, // Classic Sensor Board Royal Blue
+        roughness: 0.5,
+        metalness: 0.1
+      });
+      const modPcb = new THREE.Mesh(modPcbGeo, modPcbMat);
+      modPcb.position.y = 0.15;
+      modPcb.castShadow = true;
+      modPcb.receiveShadow = true;
+      displayModuleGroup.add(modPcb);
+
+      // 4-Pin Female Header for VCC, GND, SCL(CLK), SDA(DIO)
+      const headerBox = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.7, 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 })
+      );
+      headerBox.position.set(-4.5, 0.55, -2.1);
+      displayModuleGroup.add(headerBox);
+
+      // Black Bezel Screen Housing of 4-Digit 7-Segment Block
+      const screenHousingGeo = new THREE.BoxGeometry(11.2, 1.1, 4.2);
+      const screenHousingMat = new THREE.MeshStandardMaterial({
+        color: 0x050508,
+        roughness: 0.25,
+        metalness: 0.3
+      });
+      const screenHousing = new THREE.Mesh(screenHousingGeo, screenHousingMat);
+      screenHousing.position.set(0, 0.7, 0.2);
+      screenHousing.castShadow = true;
+      displayModuleGroup.add(screenHousing);
+
+      // Segment Materials
+      updateSegmentMaterials();
+
+      // Create 4 Digits
+      digitMeshes = [];
+      const digitSpacing = 2.45;
+      const startX = -3.7;
+
+      for (let i = 0; i < 4; i++) {
+        const dX = startX + i * digitSpacing;
+        const digitObj = buildSingle7Segment(dX, 1.26, 0.2);
+        digitMeshes.push(digitObj);
+      }
+
+      // TM1650 SOIC-16 Driver IC Chip on backside/surface
+      const chipGeo = new THREE.BoxGeometry(1.6, 0.3, 1.2);
+      const chipMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+      const chip = new THREE.Mesh(chipGeo, chipMat);
+      chip.position.set(4.5, 0.35, -1.8);
+      displayModuleGroup.add(chip);
+
+      scene.add(displayModuleGroup);
+    }
+
+    function updateSegmentMaterials() {
+      const glowIntensity = (state.brightness / 8) * 1.8 + 0.4;
+      segMaterialOn = new THREE.MeshStandardMaterial({
+        color: 0xff1525,
+        emissive: 0xff0020,
+        emissiveIntensity: glowIntensity,
+        roughness: 0.2
+      });
+      segMaterialOff = new THREE.MeshStandardMaterial({
+        color: 0x1a0608,
+        emissive: 0x000000,
+        roughness: 0.9
+      });
+    }
+
+    function buildSingle7Segment(posX, posY, posZ) {
+      const group = new THREE.Group();
+      group.position.set(posX, posY, posZ);
+
+      // Dimensions of a segment bar
+      const horizGeo = new THREE.BoxGeometry(1.1, 0.08, 0.24);
+      const vertGeo = new THREE.BoxGeometry(0.24, 0.08, 1.05);
+      const dpGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.08, 12);
+
+      // Slant angle for classic 7-segment digital look (approx 5 degrees)
+      group.rotation.y = 0;
+      group.rotation.x = -0.06;
+
+      // Segment A (Top horizontal)
+      const segA = new THREE.Mesh(horizGeo, segMaterialOn);
+      segA.position.set(0, 0, -1.2);
+      group.add(segA);
+
+      // Segment B (Top-Right vertical)
+      const segB = new THREE.Mesh(vertGeo, segMaterialOn);
+      segB.position.set(0.64, 0, -0.6);
+      group.add(segB);
+
+      // Segment C (Bottom-Right vertical)
+      const segC = new THREE.Mesh(vertGeo, segMaterialOn);
+      segC.position.set(0.64, 0, 0.6);
+      group.add(segC);
+
+      // Segment D (Bottom horizontal)
+      const segD = new THREE.Mesh(horizGeo, segMaterialOn);
+      segD.position.set(0, 0, 1.2);
+      group.add(segD);
+
+      // Segment E (Bottom-Left vertical)
+      const segE = new THREE.Mesh(vertGeo, segMaterialOn);
+      segE.position.set(-0.64, 0, 0.6);
+      group.add(segE);
+
+      // Segment F (Top-Left vertical)
+      const segF = new THREE.Mesh(vertGeo, segMaterialOn);
+      segF.position.set(-0.64, 0, -0.6);
+      group.add(segF);
+
+      // Segment G (Center horizontal)
+      const segG = new THREE.Mesh(horizGeo, segMaterialOn);
+      segG.position.set(0, 0, 0);
+      group.add(segG);
+
+      // Segment DP (Decimal Point circle)
+      const segDP = new THREE.Mesh(dpGeo, segMaterialOff);
+      segDP.position.set(0.96, 0, 1.2);
+      group.add(segDP);
+
+      displayModuleGroup.add(group);
+
+      return { A: segA, B: segB, C: segC, D: segD, E: segE, F: segF, G: segG, DP: segDP };
+    }
+
+    function buildUltrasonicSensor() {
+      ultrasonicGroup = new THREE.Group();
+      ultrasonicGroup.position.set(0, 0, -8);
+
+      // Sensor PCB (Small blue board)
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(6, 2.4, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 })
+      );
+      board.position.y = 1.2;
+      board.rotation.x = Math.PI / 2;
+      ultrasonicGroup.add(board);
+
+      // Two Transducer Eyes (Trig & Echo)
+      const cylGeo = new THREE.CylinderGeometry(0.8, 0.8, 1.2, 24);
+      const cylMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 });
+
+      const trigEye = new THREE.Mesh(cylGeo, cylMat);
+      trigEye.rotation.x = Math.PI / 2;
+      trigEye.position.set(-1.6, 1.2, 0.6);
+      ultrasonicGroup.add(trigEye);
+
+      const echoEye = new THREE.Mesh(cylGeo, cylMat);
+      echoEye.rotation.x = Math.PI / 2;
+      echoEye.position.set(1.6, 1.2, 0.6);
+      ultrasonicGroup.add(echoEye);
+
+      // Obstacle Mesh (Moving wooden box representing wall/car)
+      const obsGeo = new THREE.BoxGeometry(4, 3.5, 0.8);
+      const obsMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.6 });
+      obstacleMesh = new THREE.Mesh(obsGeo, obsMat);
+      obstacleMesh.position.set(0, 1.75, -8 + 10);
+      obstacleMesh.castShadow = true;
+      scene.add(obstacleMesh);
+
+      // Sonar rings (Translucent pulsing sound waves)
+      soundWaves = [];
+      for (let i = 0; i < 4; i++) {
+        const ringGeo = new THREE.TorusGeometry(0.8 + i * 0.4, 0.05, 8, 24);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.6
+        });
+        const wave = new THREE.Mesh(ringGeo, ringMat);
+        wave.rotation.x = Math.PI / 2;
+        wave.position.set(0, 1.2, -8 + 2);
+        scene.add(wave);
+        soundWaves.push(wave);
+      }
+
+      scene.add(ultrasonicGroup);
+      updateObstaclePosition();
+    }
+
+    function updateObstaclePosition() {
+      // Map 2cm~200cm to 3D Z distance (-6 to 6)
+      const mappedZ = -8 + 2 + (state.distanceCm / 200) * 12;
+      obstacleMesh.position.z = mappedZ;
+    }
+
+    let wireMeshGroup;
+    function buildJumperWires() {
+      if (wireMeshGroup) scene.remove(wireMeshGroup);
+      wireMeshGroup = new THREE.Group();
+      wireCurves = [];
+
+      // Wire Coordinates: From ESP32 Pin Headers to TM1650 Module Pin Headers
+      // ESP32 pos: (-7.5, 0, 1.5) | Display pos: (6.5, 0, 1.5)
+      const startPwr = new THREE.Vector3(-7.5 + 3.1, 0.9, 1.5 - 2.8); // 3V3
+      const endPwr = new THREE.Vector3(6.5 - 4.5 - 0.9, 0.8, 1.5 - 2.1); // VCC
+
+      const startGnd = new THREE.Vector3(-7.5 + 3.1, 0.9, 1.5 - 2.0); // GND
+      const endGnd = new THREE.Vector3(6.5 - 4.5 - 0.3, 0.8, 1.5 - 2.1); // GND
+
+      // Dynamic pin offsets based on selected pin
+      const clkPinZOffset = getPinZOffset(state.clkPin);
+      const startClk = new THREE.Vector3(-7.5 - 3.1, 0.9, 1.5 + clkPinZOffset);
+      const endClk = new THREE.Vector3(6.5 - 4.5 + 0.3, 0.8, 1.5 - 2.1); // CLK
+
+      const dioPinZOffset = getPinZOffset(state.dioPin);
+      const startDio = new THREE.Vector3(-7.5 - 3.1, 0.9, 1.5 + dioPinZOffset);
+      const endDio = new THREE.Vector3(6.5 - 4.5 + 0.9, 0.8, 1.5 - 2.1); // DIO
+
+      // Create Curving Wires
+      createCurvedWire(startPwr, endPwr, 0xef4444, 2.5); // Red VCC
+      createCurvedWire(startGnd, endGnd, 0x334155, 2.0); // Dark GND
+      const clkCurve = createCurvedWire(startClk, endClk, 0xfacc15, 3.8); // Yellow CLK
+      const dioCurve = createCurvedWire(startDio, endDio, 0x06b6d4, 4.5); // Cyan DIO
+
+      wireCurves = [
+        { curve: clkCurve, color: 0xfff000, type: 'clk' },
+        { curve: dioCurve, color: 0x00ffff, type: 'dio' }
+      ];
+
+      // Build small animated light pulses for CLK & DIO
+      buildDataParticles();
+
+      scene.add(wireMeshGroup);
+    }
+
+    function getPinZOffset(pin) {
+      if (pin === 22) return 3.2;
+      if (pin === 21) return 2.4;
+      if (pin === 18) return -1.2;
+      if (pin === 19) return -0.4;
+      if (pin === 4) return 1.0;
+      if (pin === 5) return 0.2;
+      return 0;
+    }
+
+    function createCurvedWire(p1, p2, hexColor, arcHeight) {
+      const mid = new THREE.Vector3()
+        .addVectors(p1, p2)
+        .multiplyScalar(0.5);
+      mid.y += arcHeight; // arching wire curve
+
+      const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+      const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.09, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: hexColor,
+        roughness: 0.4,
+        metalness: 0.1
+      });
+      const tube = new THREE.Mesh(tubeGeo, tubeMat);
+      tube.castShadow = true;
+      wireMeshGroup.add(tube);
+      return curve;
+    }
+
+    function buildDataParticles() {
+      dataParticles = [];
+      const sphereGeo = new THREE.SphereGeometry(0.16, 8, 8);
+
+      for (let i = 0; i < 8; i++) {
+        const matClk = new THREE.MeshBasicMaterial({ color: 0xfffd54 });
+        const pClk = new THREE.Mesh(sphereGeo, matClk);
+        scene.add(pClk);
+        dataParticles.push({ mesh: pClk, curveIndex: 0, progress: i / 8, speed: 0.008 });
+
+        const matDio = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const pDio = new THREE.Mesh(sphereGeo, matDio);
+        scene.add(pDio);
+        dataParticles.push({ mesh: pDio, curveIndex: 1, progress: (i + 0.5) / 8, speed: 0.012 });
+      }
+    }
+
+    // 7-Segment Bit encoding (Common Cathode standard / TM1650 compliant)
+    // A: bit 0, B: bit 1, C: bit 2, D: bit 3, E: bit 4, F: bit 5, G: bit 6, DP: bit 7
+    const CHAR_MAP = {
+      '0': { A: true,  B: true,  C: true,  D: true,  E: true,  F: true,  G: false },
+      '1': { A: false, B: true,  C: true,  D: false, E: false, F: false, G: false },
+      '2': { A: true,  B: true,  C: false, D: true,  E: true,  F: false, G: true  },
+      '3': { A: true,  B: true,  C: true,  D: true,  E: false, F: false, G: true  },
+      '4': { A: false, B: true,  C: true,  D: false, E: false, F: true,  G: true  },
+      '5': { A: true,  B: false, C: true,  D: true,  E: false, F: true,  G: true  },
+      '6': { A: true,  B: false, C: true,  D: true,  E: true,  F: true,  G: true  },
+      '7': { A: true,  B: true,  C: true,  D: false, E: false, F: false, G: false },
+      '8': { A: true,  B: true,  C: true,  D: true,  E: true,  F: true,  G: true  },
+      '9': { A: true,  B: true,  C: true,  D: true,  E: false, F: true,  G: true  },
+      ' ': { A: false, B: false, C: false, D: false, E: false, F: false, G: false },
+      '-': { A: false, B: false, C: false, D: false, E: false, F: false, G: true  },
+      'F': { A: true,  B: false, C: false, D: false, E: true,  F: true,  G: true  },
+      'U': { A: false, B: true,  C: true,  D: true,  E: true,  F: true,  G: false },
+      'L': { A: false, B: false, C: false, D: true,  E: true,  F: true,  G: false }
+    };
+
+    function parseStringTo4Digits(strInput) {
+      const clean = String(strInput).trim();
+      let digits = [];
+      let dotIndexAfterChar = -1;
+
+      // Extract characters and find where decimal dot is
+      for (let i = 0; i < clean.length; i++) {
+        if (clean[i] === '.') {
+          if (digits.length > 0) {
+            digits[digits.length - 1].hasDot = true;
+          }
+        } else {
+          digits.push({ char: clean[i], hasDot: false });
+        }
+      }
+
+      // Pad with leading spaces if less than 4
+      while (digits.length < 4) {
+        digits.unshift({ char: ' ', hasDot: false });
+      }
+
+      // If more than 4, take first 4
+      return digits.slice(0, 4);
+    }
+
+    function update3DDisplay() {
+      if (!digitMeshes || digitMeshes.length < 4) return;
+
+      if (state.mode === 'segment') {
+        // Individual Diagnostic Mode
+        for (let d = 0; d < 4; d++) {
+          const segs = state.diagSegments[d];
+          for (let s of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP']) {
+            digitMeshes[d][s].material = segs[s] ? segMaterialOn : segMaterialOff;
+          }
+        }
+        return;
+      }
+
+      // For standard string/number modes
+      let displayText = '9999';
+      if (state.mode === 'manual') {
+        displayText = state.manualVal;
+      } else if (state.mode === 'counter') {
+        displayText = String(state.counterVal);
+      } else if (state.mode === 'ultrasonic') {
+        displayText = state.distanceCm.toFixed(1);
+      } else if (state.mode === 'parking') {
+        const remaining = state.totalParking - state.occupiedParking;
+        displayText = remaining <= 0 ? 'FULL' : String(remaining);
+      }
+
+      const parsed = parseStringTo4Digits(displayText);
+
+      for (let d = 0; d < 4; d++) {
+        const item = parsed[d];
+        const pattern = CHAR_MAP[item.char] || CHAR_MAP[' '];
+
+        for (let s of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+          digitMeshes[d][s].material = pattern[s] ? segMaterialOn : segMaterialOff;
+        }
+        digitMeshes[d]['DP'].material = item.hasDot ? segMaterialOn : segMaterialOff;
+      }
+    }
+
+    function switchTab(tabId) {
+      playTone(480, 0.03);
+      ['modes', 'hardware', 'eli5', 'code'].forEach(t => {
+        const content = document.getElementById(`tabContent-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabId) {
+          content.classList.remove('hidden');
+          btn.classList.add('bg-sky-600', 'text-white');
+          btn.classList.remove('text-slate-400', 'hover:bg-slate-800/60');
+        } else {
+          content.classList.add('hidden');
+          btn.classList.remove('bg-sky-600', 'text-white');
+          btn.classList.add('text-slate-400', 'hover:bg-slate-800/60');
+        }
+      });
+
+      if (tabId === 'code') {
+        updateGeneratedCode();
+      }
+    }
+
+    function setWorkMode(newMode) {
+      playTone(600, 0.05);
+      state.mode = newMode;
+
+      // Mode picker styling
+      ['manual', 'counter', 'ultrasonic', 'parking', 'segment'].forEach(m => {
+        const btn = document.getElementById(`modeBtn-${m}`);
+        const panel = document.getElementById(`subPanel-${m}`);
+        if (m === newMode) {
+          btn.classList.add('border-sky-500', 'bg-sky-500/15', 'text-sky-300');
+          btn.classList.remove('border-slate-700', 'bg-slate-800/40', 'text-slate-300');
+          if (panel) panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-sky-500', 'bg-sky-500/15', 'text-sky-300');
+          btn.classList.add('border-slate-700', 'bg-slate-800/40', 'text-slate-300');
+          if (panel) panel.classList.add('hidden');
+        }
+      });
+
+      // Show/Hide 3D components relevant to mode
+      if (obstacleMesh && ultrasonicGroup) {
+        const isUltrasonic = (newMode === 'ultrasonic' || newMode === 'parking');
+        ultrasonicGroup.visible = isUltrasonic;
+        obstacleMesh.visible = isUltrasonic;
+        soundWaves.forEach(w => w.visible = isUltrasonic);
+      }
+
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    // Manual Mode
+    function onManualSlider(val) {
+      state.manualVal = String(val);
+      document.getElementById('manualValDisplay').innerText = val;
+      document.getElementById('inputManualCustom').value = val;
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    function applyCustomInput() {
+      playTone(750, 0.04);
+      const val = document.getElementById('inputManualCustom').value.trim();
+      if (val === '') return;
+      state.manualVal = val;
+      document.getElementById('manualValDisplay').innerText = val;
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    function setPredefinedVal(val) {
+      playTone(700, 0.05);
+      state.manualVal = val;
+      document.getElementById('manualValDisplay').innerText = val;
+      document.getElementById('inputManualCustom').value = val;
+      const num = parseInt(val);
+      if (!isNaN(num) && num >= 0 && num <= 9999) {
+        document.getElementById('sliderManual').value = num;
+      }
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    // Counter Mode
+    function toggleCounter() {
+      state.counterRunning = !state.counterRunning;
+      const btn = document.getElementById('btnCounterStart');
+      const badge = document.getElementById('counterStatusBadge');
+
+      if (state.counterRunning) {
+        playTone(880, 0.06);
+        btn.innerHTML = '<span>⏸ 일시 정지</span>';
+        btn.className = btn.className.replace('bg-emerald-600 hover:bg-emerald-500', 'bg-amber-600 hover:bg-amber-500');
+        badge.innerText = '동작 중';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800';
+
+        state.counterTimer = setInterval(() => {
+          state.counterVal += state.countDir;
+          if (state.counterVal > 9999) state.counterVal = 0;
+          if (state.counterVal < 0) state.counterVal = 9999;
+          update3DDisplay();
+        }, state.counterSpeed);
+      } else {
+        playTone(400, 0.06);
+        btn.innerHTML = '<span>▶ 시작</span>';
+        btn.className = btn.className.replace('bg-amber-600 hover:bg-amber-500', 'bg-emerald-600 hover:bg-emerald-500');
+        badge.innerText = '정지됨';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        clearInterval(state.counterTimer);
+      }
+      updateGeneratedCode();
+    }
+
+    function resetCounter() {
+      playTone(520, 0.05);
+      state.counterVal = 0;
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    function onCounterSpeedChange(val) {
+      state.counterSpeed = parseInt(val);
+      document.getElementById('counterSpeedLabel').innerText = `${val}ms`;
+      if (state.counterRunning) {
+        clearInterval(state.counterTimer);
+        state.counterTimer = setInterval(() => {
+          state.counterVal += state.countDir;
+          if (state.counterVal > 9999) state.counterVal = 0;
+          if (state.counterVal < 0) state.counterVal = 9999;
+          update3DDisplay();
+        }, state.counterSpeed);
+      }
+      updateGeneratedCode();
+    }
+
+    function setCountDirection(dir) {
+      playTone(600, 0.03);
+      state.countDir = dir;
+      const btnUp = document.getElementById('btnCountUp');
+      const btnDown = document.getElementById('btnCountDown');
+      if (dir === 1) {
+        btnUp.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold';
+        btnDown.className = 'px-2 py-0.5 rounded text-slate-400';
+      } else {
+        btnDown.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold';
+        btnUp.className = 'px-2 py-0.5 rounded text-slate-400';
+      }
+      updateGeneratedCode();
+    }
+
+    // Ultrasonic Mode
+    function onUltrasonicSlider(val) {
+      const cm = parseFloat(val);
+      state.distanceCm = cm;
+      document.getElementById('ultrasonicCmDisplay').innerText = cm.toFixed(1);
+      document.getElementById('sliderCmText').innerText = `${cm.toFixed(0)} cm`;
+
+      // Sound speed: 340 m/s = 0.034 cm/us. Round trip = 2 * dist / 0.034 = dist * 58.82 us
+      const echoTimeUs = Math.round(cm * 58.82);
+      document.getElementById('echoTimeText').innerText = `${echoTimeUs.toLocaleString()} μs`;
+
+      updateObstaclePosition();
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    // Smart Parking Mode
+    function carEnter() {
+      if (state.occupiedParking < state.totalParking) {
+        playTone(700, 0.06);
+        state.occupiedParking++;
+        updateParkingUI();
+      } else {
+        // Warning Buzzer Alarm
+        playTone(320, 0.3, 'sawtooth');
+      }
+    }
+
+    function carExit() {
+      if (state.occupiedParking > 0) {
+        playTone(500, 0.06);
+        state.occupiedParking--;
+        updateParkingUI();
+      }
+    }
+
+    function updateParkingUI() {
+      const remain = state.totalParking - state.occupiedParking;
+      const textEl = document.getElementById('parkingRemainText');
+      const badgeEl = document.getElementById('parkingBadge');
+
+      if (remain <= 0) {
+        textEl.innerText = '만차 (0 면)';
+        textEl.className = 'text-base font-mono font-bold text-rose-500 animate-pulse';
+        badgeEl.innerText = '만차 (FULL)';
+        badgeEl.className = 'text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800';
+      } else {
+        textEl.innerText = `${remain} 면`;
+        textEl.className = 'text-base font-mono font-bold text-sky-400';
+        badgeEl.innerText = '주차 가능';
+        badgeEl.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800';
+      }
+
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    // Segment Diagnostic Mode
+    function selectDiagDigit(d) {
+      playTone(500, 0.03);
+      state.diagSelectedDigit = d;
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`btnDiagDigit-${i}`);
+        if (i === d) {
+          b.className = 'px-2 py-0.5 rounded bg-rose-600 text-white font-bold';
+        } else {
+          b.className = 'px-2 py-0.5 rounded text-slate-400';
+        }
+      }
+      refreshDiagButtons();
+    }
+
+    function toggleSingleSegment(seg) {
+      playTone(680, 0.04);
+      const d = state.diagSelectedDigit;
+      state.diagSegments[d][seg] = !state.diagSegments[d][seg];
+      refreshDiagButtons();
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    function refreshDiagButtons() {
+      const d = state.diagSelectedDigit;
+      const segs = state.diagSegments[d];
+      let byteVal = 0;
+      const bitWeight = { A: 1, B: 2, C: 4, D: 8, E: 16, F: 32, G: 64, DP: 128 };
+
+      for (let s of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP']) {
+        const btn = document.getElementById(`segBtn-${s}`);
+        if (segs[s]) {
+          btn.className = 'p-1.5 rounded-lg bg-rose-600 text-white text-xs font-mono font-bold border border-rose-400 shadow';
+          byteVal += bitWeight[s];
+        } else {
+          btn.className = 'p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-mono font-bold border border-slate-700 hover:border-rose-500';
+        }
+      }
+      document.getElementById('diagHexByte').innerText = `0x${byteVal.toString(16).toUpperCase().padStart(2, '0')}`;
+    }
+
+    // Brightness Control
+    function onBrightnessChange(val) {
+      state.brightness = parseInt(val);
+      document.getElementById('brightnessText').innerText = val;
+      updateSegmentMaterials();
+      update3DDisplay();
+      updateGeneratedCode();
+    }
+
+    // Pin Setting Change
+    function onPinChange() {
+      playTone(600, 0.05);
+      const clk = parseInt(document.getElementById('selectClkPin').value);
+      const dio = parseInt(document.getElementById('selectDioPin').value);
+
+      state.clkPin = clk;
+      state.dioPin = dio;
+
+      document.getElementById('badgeClkPin').innerText = clk;
+      document.getElementById('badgeDioPin').innerText = dio;
+      document.getElementById('guideClkPin').innerText = clk;
+      document.getElementById('guideDioPin').innerText = dio;
+
+      // Rebuild 3D jumper wires connected to the new pin coordinates
+      buildJumperWires();
+      updateGeneratedCode();
+    }
+
+    function setCameraView(viewName) {
+      playTone(550, 0.04);
+      if (viewName === 'front') {
+        gsapAnimateCamera(0, 10, 26, 0, 0, 0);
+      } else if (viewName === 'top') {
+        gsapAnimateCamera(0, 32, 0.1, 0, 0, 0);
+      } else if (viewName === 'display') {
+        gsapAnimateCamera(6.5, 4, 9, 6.5, 1, 1.5);
+      } else if (viewName === 'esp32') {
+        gsapAnimateCamera(-7.5, 4, 9, -7.5, 0.5, 1.5);
+      }
+    }
+
+    function gsapAnimateCamera(px, py, pz, tx, ty, tz) {
+      camera.position.set(px, py, pz);
+      controls.target.set(tx, ty, tz);
+      controls.update();
+    }
+
+    document.getElementById('btnResetCamera').addEventListener('click', () => {
+      setCameraView('front');
+    });
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').innerText = state.soundEnabled ? '🔊' : '🔇';
+      playTone(state.soundEnabled ? 800 : 300, 0.05);
+    });
+
+    function updateGeneratedCode() {
+      const codeEl = document.querySelector('#codeContainer code');
+      if (!codeEl) return;
+
+      let loopBody = '';
+
+      if (state.mode === 'manual') {
+        loopBody = `  // [수동 표시 모드]\n  DigitalTube.displayFloatNum(${state.manualVal});   // 4자리 전광판에 값 출력\n  delay(200);`;
+      } else if (state.mode === 'counter') {
+        loopBody = `  // [디지털 스톱워치 / 카운터 모드]\n  DigitalTube.displayFloatNum(counterVal);\n  ${state.countDir > 0 ? 'counterVal++;' : 'counterVal--;'}\n  if (counterVal > 9999) counterVal = 0;\n  if (counterVal < 0) counterVal = 9999;\n  delay(${state.counterSpeed});   // ${state.counterSpeed}ms 간격`;
+      } else if (state.mode === 'ultrasonic') {
+        loopBody = `  // [초음파 거리 센서 연동]\n  long duration, distance;\n  digitalWrite(TRIG, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  duration = pulseIn(ECHO, HIGH);\n  float distanceCm = duration * 0.034 / 2.0;   // 음속 왕복 거리(cm) 계산\n  \n  DigitalTube.displayFloatNum(distanceCm);   // 전광판에 실시간 거리 출력\n  delay(100);`;
+      } else if (state.mode === 'parking') {
+        loopBody = `  // [스마트 주차장 관제 시스템]\n  int remain = TOTAL_SPOTS - occupiedCars;\n  if (remain <= 0) {\n    // 만차일 때 경고 부저 및 FULL 문자 출력\n    DigitalTube.clearBit(0); // F\n    // ... FULL 텍스트 세그먼트 전송\n  } else {\n    DigitalTube.displayFloatNum(remain);   // 남은 주차 자리수 표시\n  }\n  delay(300);`;
+      } else if (state.mode === 'segment') {
+        loopBody = `  // [7세그먼트 낱개 획 개별 제어]\n  // TM1650 칩에 직접 바이트 단위 레지스터 데이터 전송\n  Wire.beginTransmission(0x24); // TM1650 주소\n  Wire.write(0b01101111);       // 세그먼트 비트 패턴 전송\n  Wire.endTransmission();`;
+      }
+
+      const fullSource = `/*
+  ESP32 올인원 키트 & TM1650 전광판
+  - 생성된 코드 (조작 파라미터 실시간 동기화)
+  - CLK: IO${state.clkPin}, DIO: IO${state.dioPin}
+*/
+#include "TM1650.h"
+
+#define CLK ${state.clkPin}    // TM1650 CLK 핀
+#define DIO ${state.dioPin}    // TM1650 DIO 핀
+TM1650 DigitalTube(CLK, DIO);
+
+${state.mode === 'counter' ? 'int counterVal = 0;' : ''}
+${state.mode === 'ultrasonic' ? '#define TRIG 13\n#define ECHO 12' : ''}
+${state.mode === 'parking' ? 'const int TOTAL_SPOTS = 20;\nint occupiedCars = 5;' : ''}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  // 1. 디스플레이 0~3번 자리를 모두 깨끗이 지움
+  for(char b = 0; b < 4; b++) {
+    DigitalTube.clearBit(b);
+  }
+
+  // 2. 밝기 조절 (${state.brightness}단계 설정)
+  DigitalTube.setBrightness(${state.brightness});
+
+${state.mode === 'ultrasonic' ? '  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);' : ''}
+}
+
+void loop()
+{
+${loopBody}
+}`;
+
+      codeEl.textContent = fullSource;
+    }
+
+    function copyGeneratedCode() {
+      const codeEl = document.querySelector('#codeContainer code');
+      if (!codeEl) return;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = codeEl.textContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      playTone(900, 0.06);
+
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2200);
+    }
+
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    let scopeTime = 0;
+
+    function renderScope() {
+      scopeCtx.fillStyle = '#060a12';
+      scopeCtx.fillRect(0, 0, scopeCanvas.width, scopeCanvas.height);
+
+      // Grid Lines
+      scopeCtx.strokeStyle = '#1e293b';
+      scopeCtx.lineWidth = 1;
+      scopeCtx.beginPath();
+      for (let x = 0; x < scopeCanvas.width; x += 30) {
+        scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, scopeCanvas.height);
+      }
+      for (let y = 0; y < scopeCanvas.height; y += 15) {
+        scopeCtx.moveTo(0, y); scopeCtx.lineTo(scopeCanvas.width, y);
+      }
+      scopeCtx.stroke();
+
+      scopeTime += 0.08;
+
+      // 1. CLK Waveform (Yellow Square Wave)
+      scopeCtx.strokeStyle = '#facc15';
+      scopeCtx.lineWidth = 1.5;
+      scopeCtx.beginPath();
+      for (let x = 0; x < scopeCanvas.width; x++) {
+        const val = Math.sin((x * 0.15) - scopeTime * 4);
+        const y = val > 0 ? 12 : 24;
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+
+      // 2. DIO Data Waveform (Cyan Pseudo-Random Bit Stream)
+      scopeCtx.strokeStyle = '#06b6d4';
+      scopeCtx.lineWidth = 1.5;
+      scopeCtx.beginPath();
+      for (let x = 0; x < scopeCanvas.width; x++) {
+        const bitSeed = Math.sin((Math.floor((x - scopeTime * 25) / 20) * 123.45));
+        const y = bitSeed > 0.1 ? 38 : 50;
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+    }
+
+    function onWindowResize() {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Orbit controls damping
+      controls.update();
+
+      // Animate Jumper Wire Data Particles
+      if (wireCurves.length >= 2) {
+        dataParticles.forEach(p => {
+          p.progress += p.speed;
+          if (p.progress > 1) p.progress = 0;
+          const curveObj = wireCurves[p.curveIndex];
+          if (curveObj && curveObj.curve) {
+            const point = curveObj.curve.getPoint(p.progress);
+            p.mesh.position.copy(point);
+          }
+        });
+      }
+
+      // Animate Ultrasonic Sonar Wave Rings
+      if (soundWaves.length > 0 && ultrasonicGroup.visible) {
+        soundWaves.forEach((wave, idx) => {
+          const mappedMaxZ = obstacleMesh.position.z;
+          wave.position.z += 0.08;
+          if (wave.position.z > mappedMaxZ) {
+            wave.position.z = -8 + 1.2;
+          }
+          const life = (wave.position.z - (-8 + 1.2)) / (mappedMaxZ - (-8 + 1.2));
+          wave.material.opacity = Math.max(0, 0.8 - life * 0.7);
+          const scale = 1 + life * 1.5;
+          wave.scale.set(scale, scale, 1);
+        });
+      }
+
+      // Render Oscilloscope
+      renderScope();
+
+      // Render Three.js Scene
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function() {
+      init3D();
+      update3DDisplay();
+      updateGeneratedCode();
+      animate();
+    };
+  </script>
+</body>
+</html>
