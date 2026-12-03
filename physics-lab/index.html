@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역학과 에너지 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 옆자리 과외 선생님 — 짧고 쉬운 말, 형광펜으로 핵심만
+   IDEA: 모눈 연습장 위의 실험 노트
+   PICTURE: 단원마다 직접 움직이는 큰 실험 캔버스 (값을 바꾸면 바로 반응)
+   COLOUR and TYPE: 흰 모눈종이, 잉크 #16181d, 울트라마린 #2443d8, 주홍 #e8480f, 형광 노랑 / Gothic A1 + Noto Sans KR + STIX 수식
+   LAYOUT: 상단 단원 칩 → 실험(좌) + 개념·공식(우) → 문제 풀이(문제 바꾸기) */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8fafe,#0e121b);--paper:light-dark(#ffffff,#151a26);--ink:light-dark(#16181d,#e9ecf3);--mut:light-dark(#5b6170,#9aa3b5);
+--line:light-dark(#dde3ef,#283149);--grid:light-dark(rgba(36,67,216,.065),rgba(140,160,255,.06));
+--acc:light-dark(#2443d8,#7d93ff);--hot:light-dark(#e8480f,#ff7a45);--hi:light-dark(#fff07a,#5c4f00);--ok:light-dark(#0b7a43,#4fd18b);--bad:light-dark(#c2261b,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;padding:8px max(3vw,12px)}
+.brand{font:800 18px 'Gothic A1',sans-serif;white-space:nowrap;color:var(--ink);text-decoration:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 14px 'Noto Sans KR',sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+.chip[aria-current=page]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:var(--line)}.chip .d.p{background:var(--hot)}.chip .d.g{background:var(--ok)}
+.sep{flex:none;align-self:center;font-size:12px;color:var(--mut);padding:0 0 0 10px;white-space:nowrap}
+main{max-width:1240px;margin:auto;padding:0 max(3vw,12px) 40px}
+.head{padding:26px 0 16px}.head small{color:var(--mut);font-size:14px}
+h1{font:800 clamp(28px,4vw,44px)/1.1 'Gothic A1',sans-serif;margin:4px 0 10px;text-wrap:balance}
+h2{font:800 20px/1.3 'Gothic A1',sans-serif;margin:0 0 10px}h3{font:700 16px 'Gothic A1',sans-serif;margin:14px 0 6px}
+.lead{font-size:17px;max-width:70ch;margin:0}
+.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;height:clamp(320px,44vw,470px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 20px;margin-top:14px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}.ctl b{color:var(--ink);white-space:nowrap}
+.ctl select{width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
+select,.btn{font:500 15px 'Noto Sans KR',sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn:disabled{opacity:.45;cursor:default}
+a:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:12px}
+.rd{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 10px}.rd span{display:block;font-size:13px;color:var(--mut)}.rd b{font:700 17px 'Gothic A1',sans-serif;white-space:nowrap}
+.say{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--hot);background:var(--paper);border-radius:0 10px 10px 0;font-size:15px;min-height:1.6em}
+.notes ul{padding-left:18px;margin:0 0 14px}.notes li{margin:6px 0}
+mark{background:linear-gradient(transparent 50%,var(--hi) 50%);color:inherit;padding:0 2px}
+.fm{border-top:1px dashed var(--line);padding:9px 0}
+.fm .nm{font-size:14px;font-weight:700}.fm .eq{font:500 22px/1.5 'STIX Two Text',serif;color:var(--acc)}.fm .vs{font-size:13px;color:var(--mut)}
+i{font-family:'STIX Two Text',serif;font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.rt{white-space:nowrap}.rt>span{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 14px}.t th,.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.t th{color:var(--mut);font-weight:500}
+.quiz{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+.qtext{font-size:18px;line-height:1.75}.qtext ul{margin:6px 0;padding-left:20px}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 6px}
+.ans input{font:500 17px 'Noto Sans KR',sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:150px}
+.ans .u{font-weight:700;margin-right:4px}
+.choices{display:grid;gap:8px;margin:16px 0 6px}.choice{text-align:left;padding:10px 14px;line-height:1.5}
+.choice.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+.fb{font-weight:700;min-height:1.6em;margin:6px 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.sol ol{padding-left:22px;margin:0}.sol li{margin:7px 0}.hint{color:var(--mut)}.ansline{font-size:17px}
+.qbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.score{font-size:14px;color:var(--mut);margin-bottom:12px}
+.tag{display:inline-block;font-size:13px;color:var(--acc);font-weight:700;margin-bottom:4px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--acc);transition:width .3s}
+.flash{max-width:640px;margin:0 auto;text-align:center;padding:32px 20px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.flash small{color:var(--mut)}.fq{font:800 clamp(24px,4vw,34px)/1.2 'Gothic A1',sans-serif}
+.fa .eq{font:500 clamp(26px,5vw,38px)/1.4 'STIX Two Text',serif;color:var(--acc)}.fa p{color:var(--mut);margin:4px 0 0}
+.fbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.fbtn .btn{min-width:130px}
+.prog{max-width:640px;margin:16px auto;font-size:14px;color:var(--mut)}
+.sheet{margin-top:18px}.sheet summary{cursor:pointer;font:700 17px 'Gothic A1',sans-serif;min-height:32px}
+.sheet .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 26px}
+.rrow{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 2px}.okc{color:var(--ok)}.noc{color:var(--bad)}
+.weak{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+footer{max-width:1240px;margin:auto;padding:0 max(3vw,12px) 40px;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.lab,.quiz{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:390px}.brand{font-size:15px}.qtext{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="#thermo1">역학과 에너지 실험실</a><nav class="chips" id="chips" aria-label="단원"></nav></div></header>
+<main id="main"><p style="padding:40px 0">실험실을 준비하는 중…</p></main>
+<footer>2022 개정 교육과정 「역학과 에너지」의 세 영역(시공간과 운동 · 열과 에너지 · 탄성파와 소리)을 바탕으로 만든 연습 페이지입니다. 교과서마다 기호나 순서가 조금 다를 수 있어요. 기록은 이 브라우저에만 저장됩니다.</footer>
+<script>
+{
+/* ───────── 공통 도구 ───────── */
+const $=(s,r=document)=>r.querySelector(s);
+const rnd=(a,b,st=1)=>{const n=Math.round((b-a)/st);return +(a+st*Math.floor(Math.random()*(n+1))).toFixed(6)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f=(x,d=2)=>isFinite(x)?(+x.toFixed(d)).toLocaleString('ko-KR',{maximumFractionDigits:d}):'–';
+const sg=(x,d=0)=>{const r=+x.toFixed(d);return (r>0?'+':r<0?'−':'')+f(Math.abs(r),d)};
+const fx=x=>x<1&&Number.isInteger(+(1/x).toFixed(6))?'1/'+Math.round(1/x):String(+x.toFixed(3));
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rt=a=>`<span class="rt">√<span>${a}</span></span>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const G=10,D=Math.PI/180,PI=Math.PI;
+const MC=(q,right,wrongs,steps)=>{const ch=shuffle([right,...wrongs]);return{type:'mc',q,choices:ch,correct:ch.indexOf(right),steps}};
+const pool=arr=>()=>{const it=pick(arr);return MC(it[0],it[1],it[2],it[3])};
+
+/* 캔버스 도구 */
+const PAL=()=>{const r=document.documentElement,t=r.dataset.theme,d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ return d?{bg:'#151a26',ink:'#e9ecf3',mut:'#8d96aa',line:'#2c3753',acc:'#7d93ff',hot:'#ff7a45',hi:'#ffe14d',cold:'#4cc3ff',ok:'#4fd18b'}
+ :{bg:'#ffffff',ink:'#16181d',mut:'#6b7280',line:'#d3dbea',acc:'#2443d8',hot:'#e8480f',hi:'#f5c400',cold:'#1593d6',ok:'#0b7a43'}};
+function ln(c,pts,col,w=2,dash){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}
+function poly(c,pts,col,al=1){c.globalAlpha=al;c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.globalAlpha=1}
+function tx(c,s,x,y,col,o={}){const z=o.s||13;c.font=`${o.w||500} ${z}px 'Noto Sans KR',sans-serif`;c.textAlign=o.a||'left';c.textBaseline='middle';
+ if(o.bg){const m=c.measureText(s).width,px=o.a==='center'?x-m/2:o.a==='right'?x-m:x;c.globalAlpha=.88;c.fillStyle=o.bg;c.fillRect(px-5,y-z*.8,m+10,z*1.6);c.globalAlpha=1}
+ c.fillStyle=col;c.fillText(s,x,y)}
+function arw(c,x1,y1,x2,y2,col,w=2.5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return;const ux=dx/L,uy=dy/L,h=Math.min(11,L*.45);
+ c.strokeStyle=c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*h*.7,y2-uy*h*.7);c.stroke();
+ c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*h-uy*h*.5,y2-uy*h+ux*h*.5);c.lineTo(x2-ux*h+uy*h*.5,y2-uy*h-ux*h*.5);c.closePath();c.fill()}
+function dot(c,x,y,r,col,al=1){c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
+const nice=x=>{const p=10**Math.floor(Math.log10(x)),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+function axes(c,g,xm,ym,xl,yl,C){const X=v=>g.x+v/xm*g.w,Y=v=>g.y+g.h-v/ym*g.h;
+ const sx=nice(xm/5),sy=nice(ym/5);
+ for(let v=sx;v<=xm*1.0001;v+=sx){ln(c,[[X(v),g.y],[X(v),g.y+g.h]],C.line,1);tx(c,f(v,1),X(v),g.y+g.h+13,C.mut,{a:'center',s:11})}
+ for(let v=sy;v<=ym*1.0001;v+=sy){ln(c,[[g.x,Y(v)],[g.x+g.w,Y(v)]],C.line,1);tx(c,f(v,1),g.x-5,Y(v),C.mut,{a:'right',s:11})}
+ ln(c,[[g.x,g.y],[g.x,g.y+g.h],[g.x+g.w,g.y+g.h]],C.ink,1.5);
+ tx(c,xl,g.x+g.w,g.y+g.h+28,C.mut,{a:'right',s:12});tx(c,yl,g.x+4,g.y-6,C.mut,{s:12});return{X,Y}}
+let AC;function beep(fq){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+ o.frequency.value=Math.max(40,Math.min(4000,fq));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.linearRampToValueAtTime(0,t+1.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+1.35)}catch(e){}}
+
+/* ───────── 단원 데이터 ─────────
+   각 단원 = 개념(concept) + 공식(formulas) + 실험(controls, frame) + 문제 생성기(gens)
+   ✏ 나만의 문제를 넣고 싶으면 gens 배열에 함수 하나를 추가하면 끝! */
+const UNITS=['시공간과 운동','열과 에너지','탄성파와 소리'];
+const kep=(M,e)=>{let E=e<.8?M:PI;for(let i=0;i<12;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E};
+function thermo(P,x=P.x){const P1=P.P1,V1=P.V1,T1=300;let P2,V2;
+ if(P.proc==='iso_v'){V2=V1;P2=P1*x}else if(P.proc==='iso_p'){V2=V1*x;P2=P1}else if(P.proc==='iso_t'){V2=V1*x;P2=P1/x}else{V2=V1*x;P2=P1*x**(-5/3)}
+ const T2=T1*P2*V2/(P1*V1),dU=1.5*(P2*V2-P1*V1);
+ const W=P.proc==='iso_v'?0:P.proc==='iso_p'?P1*(V2-V1):P.proc==='iso_t'?P1*V1*Math.log(x):-dU;
+ return{P1,V1,T1,P2,V2,T2,dU,W,Q:dU+W}}
+const waveF=P=>{const m=P.mode==='closed'?2*P.n-1:P.n,lam=P.mode==='closed'?4*P.L/m:2*P.L/m;return{m,lam,fq:P.v/lam}};
+
+const TOPICS=[
+/* 1. 포물선 운동 */
+{id:'projectile',unit:0,title:'포물선 운동',short:'포물선 운동',
+lead:'던진 물체의 운동은 <mark>수평 방향은 등속</mark>, <mark>연직 방향은 등가속도(g)</mark>. 두 방향을 따로 보면 끝이다.',
+concept:['던진 물체에 작용하는 힘은 <mark>중력 하나</mark>(공기 저항 무시) → 가속도는 어디서나 아래로 <i>g</i>.',
+ '수평 방향: 힘이 없음 → <b>등속 운동</b>. 파란 화살표(수평 속도)의 길이가 끝까지 그대로인 걸 확인하자.',
+ '연직 방향: 위로 던진 공처럼 올라갔다 내려온다. 최고점에서 <mark><i>v<sub>y</sub></i> = 0</mark> (속도 전체가 0인 건 아님!).',
+ '같은 높이에서 떨어뜨린 공과 수평으로 던진 공은 <b>동시에</b> 떨어진다.'],
+formulas:[
+ {nm:'수평 위치 (등속)',eq:'<i>x</i> = <i>v</i><sub>0</sub>cos<i>θ</i> · <i>t</i>',vs:'수평 속도는 변하지 않는다'},
+ {nm:'연직 속도 (등가속도)',eq:'<i>v<sub>y</sub></i> = <i>v</i><sub>0</sub>sin<i>θ</i> − <i>gt</i>',vs:'1초마다 g씩 줄어든다'},
+ {nm:'최고점 높이',eq:`<i>H</i> = ${fr('<i>v</i><sub>0</sub><sup>2</sup>sin<sup>2</sup><i>θ</i>','2<i>g</i>')}`,vs:'최고점에서 v_y = 0을 이용'},
+ {nm:'수평 도달 거리',eq:`<i>R</i> = ${fr('<i>v</i><sub>0</sub><sup>2</sup>sin2<i>θ</i>','<i>g</i>')}`,vs:'45°일 때 최대, 30°와 60°는 같다'},
+ {nm:'체공 시간',eq:`<i>T</i> = ${fr('2<i>v</i><sub>0</sub>sin<i>θ</i>','<i>g</i>')}`,vs:'올라가는 시간의 2배'},
+ {nm:'수평으로 던질 때 낙하 시간',eq:`<i>t</i> = ${rt(fr('2<i>h</i>','<i>g</i>'))}`,vs:'수평 속력과 상관없다'}],
+controls:[{id:'v',l:'처음 속력 v₀',min:5,max:40,st:1,v:20,u:'m/s'},{id:'ang',l:'던지는 각도 θ',min:0,max:90,st:1,v:45,u:'°'},
+ {id:'h',l:'던지는 높이 h',min:0,max:40,st:1,v:0,u:'m'},{id:'g',l:'중력 가속도 g',min:1.6,max:20,st:.1,v:10,u:'m/s²'}],
+reset:(P,S)=>{S.t=0;S.hold=0},
+frame(c,W,H,dt,P,S,C){
+ const th=P.ang*D,vx=P.v*Math.cos(th),vy0=P.v*Math.sin(th),g=P.g,h=P.h;
+ const T=(vy0+Math.sqrt(vy0*vy0+2*g*h))/g,R=vx*T,Hm=h+(vy0>0?vy0*vy0/(2*g):0);
+ if(S.t<T)S.t=Math.min(T,S.t+dt);else if((S.hold+=dt)>1.2){S.t=0;S.hold=0}
+ const t=S.t,x=vx*t,y=Math.max(0,h+vy0*t-g*t*t/2),vy=t>=T?vy0-g*T:vy0-g*t;
+ const g0={x:46,y:22,w:W-64,h:H-62},wx=Math.max(R,10)*1.1,wy=Math.max(Hm,5)*1.2,s=Math.min(g0.w/wx,g0.h/wy);
+ const {X,Y}=axes(c,{x:g0.x,y:g0.y+g0.h-wy*s,w:wx*s,h:wy*s},wx,wy,'수평 거리 (m)','높이 (m)',C);
+ if(h>0){c.fillStyle=C.line;c.fillRect(X(0)-16,Y(h),16,Y(0)-Y(h))}
+ const at=tt=>[X(vx*tt),Y(Math.max(0,h+vy0*tt-g*tt*tt/2))];
+ ln(c,Array.from({length:61},(_,i)=>at(T*i/60)),C.mut,1.5,[5,6]);
+ ln(c,Array.from({length:61},(_,i)=>at(t*i/60)),C.acc,3);
+ if(vy0>0.5){const xm=vx*vy0/g;ln(c,[[X(xm),Y(0)],[X(xm),Y(Hm)]],C.mut,1,[2,4]);tx(c,`최고점 H = ${f(Hm,1)} m  (여기서 연직 속도 = 0)`,Math.min(X(xm),W-150),Y(Hm)-16,C.ink,{a:'center',bg:C.bg,s:12})}
+ if(R>.5)tx(c,`도달 거리 R = ${f(R,1)} m`,Math.max(80,Math.min(X(R),W-70)),Y(0)-14,C.hot,{a:'center',bg:C.bg,s:12,w:700});
+ const bx=X(x),by=Y(y),k=85/Math.max(P.v,1);
+ arw(c,bx,by,bx+vx*k,by,C.acc);arw(c,bx,by,bx,by-vy*k,C.hot);arw(c,bx,by,bx+vx*k,by-vy*k,C.ink,1.5);
+ tx(c,'수평 속도',bx+vx*k+6,by+12,C.acc,{s:12,w:700});if(Math.abs(vy)>1)tx(c,'연직 속도',bx+8,by-vy*k,C.hot,{s:12,w:700});
+ dot(c,bx,by,8,C.hot);
+ return{r:[['시간 t',f(t,2)+' s'],['수평 속도 v<sub>x</sub>',f(vx,1)+' m/s'],['연직 속도 v<sub>y</sub>',f(vy,1)+' m/s'],['높이 y',f(y,1)+' m'],['최고점 H',f(Hm,1)+' m'],['도달 거리 R',f(R,1)+' m'],['체공 시간',f(T,2)+' s']],
+ say:P.ang===45&&P.h===0?'45°: 같은 속력이면 가장 멀리 간다. 30°와 60°도 비교해 보자 — 도달 거리가 같다!':'각도를 바꿔도 <b>수평 속도 화살표는 날아가는 동안 길이가 안 변한다</b>. 변하는 건 연직 속도뿐.'}},
+gens:[
+ ()=>{const t=pick([1,2,3,4]),h=5*t*t,v=rnd(2,20),k=pick(['t','x','vy']);
+  const q=`높이 <b>${h} m</b>인 곳에서 공을 <b>${v} m/s</b>의 속력으로 <b>수평으로</b> 던졌다. (g = 10 m/s², 공기 저항 무시)<br>`;
+  const s1=`연직 방향은 처음 속도 0인 자유 낙하: h = ½gt² → ${h} = 5t² → t = ${t} s`;
+  if(k==='t')return{type:'num',q:q+'공이 바닥에 닿을 때까지 걸린 시간은?',ans:t,unit:'s',steps:['수평 속력은 낙하 시간과 관계없다 → 연직 방향만 보자',s1,`답: <b>${t} s</b>`],sim:{v,ang:0,h,g:10}};
+  if(k==='x')return{type:'num',q:q+'공이 바닥에 닿을 때까지 이동한 수평 거리는?',ans:v*t,unit:'m',steps:[s1,`수평 방향은 등속: x = v₀t = ${v} × ${t}`,`답: <b>${v*t} m</b>`],sim:{v,ang:0,h,g:10}};
+  return{type:'num',q:q+'바닥에 닿기 직전 공의 <b>연직 방향</b> 속력은?',ans:10*t,unit:'m/s',steps:[s1,`연직 속력 v<sub>y</sub> = gt = 10 × ${t}`,`답: <b>${10*t} m/s</b> (수평 속력 ${v} m/s와는 별개)`],sim:{v,ang:0,h,g:10}}},
+ ()=>{const v=pick([10,20,30,40]),a=pick([30,45,60]),k=pick(['H','R','T']),sn=Math.sin(a*D),vy=v*sn;
+  const q=`지면에서 공을 수평면과 <b>${a}°</b> 각도로 <b>${v} m/s</b>의 속력으로 던졌다. (g = 10 m/s²)<br>`,sim={v,ang:a,h:0,g:10};
+  if(k==='H'){const Hh=vy*vy/20;return{type:'num',q:q+'공이 올라가는 최고 높이는?',ans:Hh,unit:'m',steps:[`처음 연직 속도: v₀sinθ = ${v} × sin${a}° = ${f(vy,2)} m/s`,`최고점에서 v<sub>y</sub> = 0 → H = (v₀sinθ)² / 2g = ${f(vy,2)}² / 20`,`답: <b>${f(Hh,2)} m</b>`],sim}}
+  if(k==='R'){const R=v*v*Math.sin(2*a*D)/10;return{type:'num',q:q+'공의 수평 도달 거리는?',ans:R,unit:'m',steps:[`R = v₀² sin2θ / g = ${v}² × sin${2*a}° / 10`,`= ${v*v} × ${f(Math.sin(2*a*D),3)} / 10`,`답: <b>${f(R,2)} m</b>`],sim}}
+  const T=2*vy/10;return{type:'num',q:q+'공이 다시 지면에 떨어질 때까지 걸린 시간은?',ans:T,unit:'s',steps:[`처음 연직 속도: ${v} × sin${a}° = ${f(vy,2)} m/s`,`올라가는 시간 = v₀sinθ / g = ${f(vy/10,2)} s, 내려오는 시간도 같다`,`답: T = 2 × ${f(vy/10,2)} = <b>${f(T,2)} s</b>`],sim}},
+ pool([
+  ['비스듬히 던진 공이 <b>최고점</b>에 있을 때 공의 속도는?','수평 성분 v₀cosθ만 남아 있다',['0이다','처음 속도 v₀와 같다','연직 성분만 남아 있다'],['최고점에서 0이 되는 건 <b>연직 속도</b>뿐','수평 속도 v₀cosθ는 끝까지 변하지 않는다']],
+  ['포물선 운동하는 공의 가속도로 옳은 것은? (공기 저항 무시)','어느 위치에서나 연직 아래 방향으로 g이다',['최고점에서 0이다','올라갈 때는 위, 내려올 때는 아래 방향이다','수평 방향 성분도 있다'],['공에 작용하는 힘은 중력 mg뿐 → 가속도는 항상 아래로 g']],
+  ['같은 속력으로 던질 때 수평 도달 거리가 가장 먼 각도는?','45°',['30°','60°','90°'],['R = v₀²sin2θ / g','sin2θ가 최대(=1)가 되는 2θ = 90° → θ = 45°']],
+  ['같은 속력으로 30°와 60°로 던진 두 공의 수평 도달 거리는?','같다',['30°가 2배 멀다','60°가 2배 멀다','60°가 √3배 멀다'],['sin60° = sin120° → R이 같다 (두 각의 합이 90°이면 R이 같다)','단, 60°로 던진 공이 더 높이, 더 오래 난다']],
+  ['같은 높이에서 공 A는 가만히 놓고, 공 B는 수평으로 세게 던졌다. 먼저 바닥에 닿는 공은?','동시에 닿는다',['A','B','B의 속력에 따라 다르다'],['연직 방향 운동은 둘 다 처음 속도 0, 가속도 g로 똑같다','수평 속도는 낙하 시간에 영향을 주지 않는다']]])]},
+
+/* 2. 등속 원운동 */
+{id:'circular',unit:0,title:'등속 원운동',short:'원운동',
+lead:'속력은 일정한데 <mark>방향이 계속 바뀌는</mark> 운동. 그래서 가속도가 있고, 그 방향은 항상 <mark>원의 중심</mark>이다.',
+concept:['속력이 같아도 <b>방향</b>이 바뀌면 속도가 변한 것 → 가속도가 있다.','가속도와 힘은 항상 <mark>원의 중심 방향</mark>: 구심 가속도, 구심력.',
+ '구심력은 새로운 힘이 아니다. 실의 장력, 마찰력, 중력 등이 그 역할을 맡는 것.','줄이 끊기면 그 순간의 <mark>접선 방향</mark>으로 직진한다 → 아래 "줄 끊기" 버튼으로 확인!'],
+formulas:[
+ {nm:'구심 가속도',eq:`<i>a</i> = ${fr('<i>v</i><sup>2</sup>','<i>r</i>')} = <i>rω</i><sup>2</sup>`,vs:'항상 원의 중심 방향'},
+ {nm:'구심력',eq:`<i>F</i> = ${fr('<i>mv</i><sup>2</sup>','<i>r</i>')}`,vs:'속력 2배 → 힘 4배'},
+ {nm:'주기',eq:`<i>T</i> = ${fr('2π<i>r</i>','<i>v</i>')} = ${fr('2π','<i>ω</i>')}`,vs:'한 바퀴 도는 데 걸리는 시간'},
+ {nm:'속력과 각속도',eq:'<i>v</i> = <i>rω</i>',vs:'ω: 1초에 도는 각도 (rad/s)'}],
+controls:[{id:'r',l:'반지름 r',min:1,max:5,st:.5,v:2.5,u:'m'},{id:'v',l:'속력 v',min:1,max:10,st:.5,v:4,u:'m/s'},{id:'m',l:'질량 m',min:.5,max:5,st:.5,v:1,u:'kg'}],
+reset:(P,S)=>{S.a=S.a||0;S.cut=false;S.p0=null},
+buttons:[{l:'줄 끊기',on:(P,S)=>{if(!S.cut){S.cut=true;S.p0=null}}}],
+frame(c,W,H,dt,P,S,C){
+ const s=Math.min(W,H)*.42/5.2,cx=W/2,cy=H/2,r=P.r*s,br=7+P.m*1.6;
+ c.setLineDash([5,6]);c.strokeStyle=C.mut;c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.setLineDash([]);
+ let bx,by,ux,uy;
+ if(!S.cut){S.a+=P.v/P.r*dt;bx=cx+r*Math.cos(S.a);by=cy-r*Math.sin(S.a);ux=-Math.sin(S.a);uy=-Math.cos(S.a);ln(c,[[cx,cy],[bx,by]],C.ink,1.5)}
+ else{if(!S.p0){S.p0=[cx+r*Math.cos(S.a),cy-r*Math.sin(S.a),-Math.sin(S.a),-Math.cos(S.a)];S.ct=0}
+  S.ct+=dt;const d=P.v*s*S.ct;bx=S.p0[0]+S.p0[2]*d;by=S.p0[1]+S.p0[3]*d;ux=S.p0[2];uy=S.p0[3];
+  ln(c,[[S.p0[0],S.p0[1]],[bx,by]],C.hot,2,[4,4]);tx(c,'줄이 끊기면 → 그 순간의 접선 방향으로 직진 (관성)',W/2,24,C.hot,{a:'center',w:700,bg:C.bg});
+  if(S.ct>2.8){S.cut=false;S.p0=null}}
+ dot(c,cx,cy,4,C.ink);
+ const vl=P.v*9;arw(c,bx,by,bx+ux*vl,by+uy*vl,C.acc);tx(c,'속도 v (접선 방향)',bx+ux*vl+6,by+uy*vl-10,C.acc,{s:12,w:700,bg:C.bg});
+ if(!S.cut){const a=P.v*P.v/P.r,al=Math.min(r-br-6,16+a*2.4);arw(c,bx,by,bx+(cx-bx)/r*al,by+(cy-by)/r*al,C.hot);
+  tx(c,'가속도 a · 힘 F (중심 방향)',(bx+cx)/2+8,(by+cy)/2+14,C.hot,{s:12,w:700,bg:C.bg})}
+ dot(c,bx,by,br,C.hot);
+ const w=P.v/P.r;
+ return{r:[['각속도 ω',f(w,2)+' rad/s'],['주기 T',f(2*PI/w,2)+' s'],['구심 가속도 a',f(P.v*P.v/P.r,2)+' m/s²'],['구심력 F',f(P.m*P.v*P.v/P.r,2)+' N']],
+ say:'속력을 2배로 올려 보자 → 구심력은 <b>4배</b>(v²에 비례). 반지름을 2배로 하면 구심력은 <b>절반</b>.'}},
+gens:[
+ ()=>{const m=rnd(1,5),v=rnd(2,10),r=rnd(1,5),k=pick(['a','F','T']);const q=`질량 <b>${m} kg</b>인 물체가 반지름 <b>${r} m</b>인 원 궤도를 <b>${v} m/s</b>의 일정한 속력으로 돌고 있다.<br>`,sim={r,v,m};
+  if(k==='a')return{type:'num',q:q+'물체의 구심 가속도의 크기는?',ans:v*v/r,unit:'m/s²',steps:['구심 가속도 a = v² / r',`= ${v}² / ${r} = ${v*v} / ${r}`,`답: <b>${f(v*v/r,2)} m/s²</b>`],sim};
+  if(k==='F')return{type:'num',q:q+'물체에 작용하는 구심력의 크기는?',ans:m*v*v/r,unit:'N',steps:['구심력 F = mv² / r',`= ${m} × ${v}² / ${r}`,`답: <b>${f(m*v*v/r,2)} N</b>`],sim};
+  return{type:'num',q:q+'물체의 공전 주기는? (π = 3.14)',ans:2*3.14*r/v,unit:'s',steps:[`한 바퀴 거리 = 2πr = 2 × 3.14 × ${r} = ${f(6.28*r,2)} m`,`T = 2πr / v = ${f(6.28*r,2)} / ${v}`,`답: <b>${f(6.28*r/v,2)} s</b>`],sim}},
+ ()=>{let kv,kr;do{kv=pick([2,3,1/2]);kr=pick([1,2,4,1/2])}while(kv===1&&kr===1);const ans=kv*kv/kr;
+  return{type:'num',q:`등속 원운동하는 물체의 속력을 <b>${fx(kv)}배</b>로 하고, 반지름을 ${kr===1?'<b>그대로</b> 두면':`<b>${fx(kr)}배</b>로 하면`}, 구심력은 처음의 몇 배가 되는가? <small>(분수로 써도 된다: 예 1/4)</small>`,ans,unit:'배',
+  steps:['F = mv² / r → F ∝ v² / r',`(${fx(kv)})² / ${fx(kr)} = ${fx(kv*kv)} / ${fx(kr)}`,`답: <b>${fx(ans)}배</b>`]}},
+ pool([
+  ['원운동하던 공의 줄이 갑자기 끊어지면 공은 어느 방향으로 날아가는가?','끊어진 순간의 접선 방향으로 직진',['원의 중심 방향','원의 바깥쪽(반지름 방향)','계속 원을 그리며 돈다'],['구심력이 사라지면 관성에 따라 그 순간의 속도 방향(접선)으로 등속 직선 운동','시뮬레이션의 "줄 끊기" 버튼으로 확인!']],
+  ['등속 원운동에 대한 설명으로 옳은 것은?','속력은 일정하지만 속도는 계속 변한다',['가속도가 0이다','속도가 일정하다','가속도는 접선 방향이다'],['방향이 계속 바뀌므로 속도가 변함 → 가속도가 있다','그 가속도는 항상 원의 중심 방향']],
+  ['자동차가 평평한 커브길을 돌 때 구심력 역할을 하는 힘은?','타이어와 도로 사이의 마찰력',['자동차의 관성','원심력','엔진의 힘'],['원운동에는 중심을 향하는 실제 힘이 필요 → 커브에서는 마찰력','원심력은 차 안의 사람이 느끼는 관성력(가상의 힘)']]])]},
+
+/* 3. 케플러 법칙과 만유인력 */
+{id:'kepler',unit:0,title:'케플러 법칙과 만유인력',short:'케플러 법칙',
+lead:'행성은 태양을 초점으로 <mark>타원</mark>을 그리며, 태양에 <mark>가까울수록 빠르게</mark> 돈다. 색칠된 부채꼴의 넓이가 모두 같다는 걸 보자.',
+concept:['<b>제1법칙(타원 궤도)</b>: 행성은 태양을 한 초점으로 하는 타원 궤도를 돈다.','<b>제2법칙(면적 속도 일정)</b>: 같은 시간 동안 쓸고 가는 넓이가 같다 → <mark>근일점에서 가장 빠르다</mark>.',
+ '<b>제3법칙(조화 법칙)</b>: <mark><i>T</i><sup>2</sup> ∝ <i>a</i><sup>3</sup></mark> — 멀리 있는 행성일수록 주기가 훨씬 길다.','뉴턴은 이 세 법칙을 만유인력 하나로 설명했다. 거리가 2배면 힘은 1/4.'],
+formulas:[
+ {nm:'만유인력 법칙',eq:`<i>F</i> = <i>G</i>${fr('<i>Mm</i>','<i>r</i><sup>2</sup>')}`,vs:'거리의 제곱에 반비례'},
+ {nm:'케플러 제3법칙',eq:'<i>T</i><sup>2</sup> ∝ <i>a</i><sup>3</sup>',vs:'a: 타원 궤도의 긴반지름'},
+ {nm:'케플러 제2법칙 (근일점·원일점)',eq:'<i>r</i><sub>근</sub><i>v</i><sub>근</sub> = <i>r</i><sub>원</sub><i>v</i><sub>원</sub>',vs:'가까우면 빠르고 멀면 느리다'}],
+controls:[{id:'e',l:'이심률 e (찌그러진 정도)',min:0,max:.85,st:.01,v:.5,u:''},{id:'a',l:'긴반지름 a',min:.5,max:3,st:.1,v:2,u:'AU'}],
+reset:(P,S)=>{S.t=0},
+frame(c,W,H,dt,P,S,C){
+ const e=P.e,a=P.a,b=a*Math.sqrt(1-e*e),Tv=4*a**1.5;S.t=(S.t+dt)%Tv;const M=2*PI*S.t/Tv;
+ const s=Math.min((W-60)/(2*a),(H-90)/(2*b)),cx=W/2,cy=H/2+10,pt=E=>[cx+a*Math.cos(E)*s,cy-b*Math.sin(E)*s],sx=cx+a*e*s,sy=cy;
+ const N=12,k=Math.floor(M/(2*PI/N));
+ for(let i=0;i<=k;i++){const m0=i*2*PI/N,m1=i<k?(i+1)*2*PI/N:M,pts=[[sx,sy]];for(let j=0;j<=12;j++)pts.push(pt(kep(m0+(m1-m0)*j/12,e)));poly(c,pts,i%2?C.acc:C.hi,i%2?.2:.45)}
+ c.strokeStyle=C.mut;c.lineWidth=1.5;c.beginPath();c.ellipse(cx,cy,a*s,b*s,0,0,7);c.stroke();
+ dot(c,sx,sy,16,C.hot,.25);dot(c,sx,sy,9,C.hot);tx(c,'태양',sx,sy+22,C.hot,{a:'center',s:12,w:700});
+ const E=kep(M,e),[px,py]=pt(E),r=a*(1-e*Math.cos(E)),rp=a*(1-e);
+ let ux=-a*Math.sin(E),uy=-b*Math.cos(E);const ul=Math.hypot(ux,uy);ux/=ul;uy/=ul;
+ const v=2*PI*Math.sqrt(2/r-1/a),vp=2*PI*Math.sqrt(2/rp-1/a);
+ arw(c,px,py,px+ux*70*v/vp,py+uy*70*v/vp,C.acc);const gl=Math.max(14,70*(rp/r)**2),dl=Math.hypot(sx-px,sy-py)||1;arw(c,px,py,px+(sx-px)/dl*gl,py+(sy-py)/dl*gl,C.hot);
+ dot(c,px,py,7,C.acc);
+ if(e>.08){const [qx,qy]=pt(0),[wx,wy]=pt(PI);tx(c,'근일점 · 가장 빠름',qx,qy+30,C.ink,{a:'right',s:12,bg:C.bg});tx(c,'원일점 · 가장 느림',wx,wy+30,C.ink,{a:'left',s:12,bg:C.bg})}
+ tx(c,'색칠된 부채꼴 = 같은 시간(주기의 1/12) 동안 쓸고 간 넓이 → 모두 같다',12,18,C.ink,{s:12,bg:C.bg});
+ tx(c,'파랑: 속도   주황: 만유인력(가까울수록 강함)',12,38,C.mut,{s:12,bg:C.bg});
+ return{r:[['태양까지 거리 r',f(r,2)+' AU'],['공전 속력',f(v*4.74,1)+' km/s'],['근일점 거리',f(rp,2)+' AU'],['원일점 거리',f(a*(1+e),2)+' AU'],['공전 주기 T',f(a**1.5,2)+' 년'],['T² / a³',f(1,2)+' (일정!)']],
+ say:'긴반지름 a를 키우면 한 바퀴가 훨씬 오래 걸린다(T² ∝ a³). a = 4배면 T = 8배.'}},
+gens:[
+ ()=>{const [ra,tr]=pick([[4,8],[9,27],[1/4,1/8],[16,64],[1/9,1/27]]),TA=pick([1,2,3]);
+  return{type:'num',q:`행성 B의 공전 궤도 긴반지름은 행성 A의 <b>${fx(ra)}배</b>이다. A의 공전 주기가 <b>${TA}년</b>이면 B의 공전 주기는 몇 년인가?`,ans:TA*tr,unit:'년',
+  steps:['케플러 제3법칙: T² ∝ a³ → T ∝ a<sup>3/2</sup>',`T<sub>B</sub> / T<sub>A</sub> = (${fx(ra)})<sup>3/2</sup> = ${fx(tr)}`,`T<sub>B</sub> = ${TA} × ${fx(tr)} = <b>${f(TA*tr,3)}년</b>`]}},
+ ()=>{const kd=pick([2,3,1/2]),km=pick([1,2,3]),ans=km/(kd*kd);
+  return{type:'num',q:`두 물체 사이의 거리를 <b>${fx(kd)}배</b>로 하고, 한 물체의 질량을 ${km===1?'<b>그대로</b> 두면':`<b>${km}배</b>로 하면`}, 만유인력의 크기는 처음의 몇 배인가? <small>(분수 가능)</small>`,ans,unit:'배',
+  steps:['F = GMm / r² → F ∝ m / r²',`${km} / (${fx(kd)})² = ${km} / ${fx(kd*kd)}`,`답: <b>${fx(ans)}배</b>`]}},
+ ()=>{const rp=pick([1,2]),ra=rp*pick([2,3,4]);
+  return{type:'num',q:`어떤 행성이 태양에 가장 가까울 때(근일점) 거리가 <b>${rp}r</b>, 가장 멀 때(원일점) 거리가 <b>${ra}r</b>이다. 근일점에서의 속력은 원일점에서의 몇 배인가?`,ans:ra/rp,unit:'배',
+  steps:['케플러 제2법칙(면적 속도 일정): 근일점·원일점에서 r × v가 같다',`${rp}r × v<sub>근</sub> = ${ra}r × v<sub>원</sub>`,`v<sub>근</sub> / v<sub>원</sub> = ${ra} / ${rp} = <b>${f(ra/rp,2)}배</b>`],sim:{e:+((ra-rp)/(ra+rp)).toFixed(2),a:2}}},
+ pool([
+  ['케플러 제2법칙(면적 속도 일정 법칙)에 따르면 행성의 속력은?','태양에 가까울수록 빠르다',['어디서나 같다','태양에서 멀수록 빠르다','긴반지름에 비례한다'],['같은 시간 동안 같은 넓이를 쓸고 간다','태양에 가까우면 부채꼴이 짧고 뭉툭 → 더 많이 이동해야 넓이가 같아짐 → 빠르다']],
+  ['케플러 제3법칙을 바르게 나타낸 것은? (T: 공전 주기, a: 긴반지름)','T² ∝ a³',['T ∝ a','T³ ∝ a²','T ∝ a²'],['조화 법칙: 주기의 제곱은 긴반지름의 세제곱에 비례']],
+  ['만유인력의 크기에 대한 설명으로 옳은 것은?','두 물체 사이 거리의 제곱에 반비례한다',['거리에 반비례한다','거리에 비례한다','질량과 관계없다'],['F = GMm / r²','거리 2배 → 1/4, 거리 3배 → 1/9']],
+  ['케플러 제1법칙의 내용은?','행성은 태양을 한 초점으로 하는 타원 궤도를 돈다',['행성은 태양을 중심으로 하는 원 궤도를 돈다','행성의 공전 속력은 일정하다','모든 행성의 공전 주기는 같다'],['타원 궤도 법칙 — 태양은 타원의 중심이 아니라 초점에 있다']]])]},
+
+/* 4. 일반 상대성 (등가 원리) */
+{id:'relativity',unit:0,title:'등가 원리와 휘어진 시공간',short:'등가 원리',
+lead:'창문 없는 엘리베이터 안에서는 <mark>가속에 의한 관성력</mark>과 <mark>중력</mark>을 구별할 수 없다. 이것이 일반 상대성 이론의 출발점.',
+concept:['위로 가속하는 엘리베이터 안에서는 아래쪽으로 <b>관성력</b>을 느낀다 (몸이 무거워짐).','<mark>등가 원리</mark>: 관성력과 중력은 어떤 실험으로도 구별할 수 없다.',
+ '가속하는 엘리베이터 안에서 빛이 휘어 보인다 → 등가 원리에 따라 <b>중력도 빛을 휘게 한다</b>.','<mark>질량이 시공간을 휘게</mark> 하고, 빛과 물체는 휘어진 시공간을 따라 움직인다 → 중력 렌즈, 블랙홀, 중력에 의한 시간 지연(GPS 보정).'],
+formulas:[{nm:'등가 원리',eq:'관성력 ≡ 중력',vs:'가속 좌표계와 중력장은 안에서 구별 불가'},{nm:'일반 상대성 이론의 핵심',eq:'질량 → 시공간 휘어짐',vs:'빛도 휘어진 경로를 따른다 (중력 렌즈)'},{nm:'중력에 의한 시간 지연',eq:'중력 강함 → 시간 느림',vs:'지표면의 시계가 높은 곳보다 느리다'}],
+controls:[{id:'a',l:'가속도 a (= 중력 g)',min:2,max:30,st:1,v:10,u:'m/s²'}],
+reset:(P,S)=>{S.t=0},
+frame(c,W,H,dt,P,S,C){
+ S.t=(S.t+dt)%3.2;const bw=Math.min(240,(W-60)/2),bh=Math.min(H-120,280),gap=Math.min(70,W-2*bw-20),x0=(W-2*bw-gap)/2,y0=(H-bh)/2+4,pxm=bh/3;
+ for(let i=0;i<2;i++){const bx=x0+i*(bw+gap),fl=y0+bh;
+  if(i===0){for(let k=0;k<14;k++)dot(c,bx+((k*53)%bw),y0-30+((k*37)%(bh+60)),1.4,C.mut);const fh=18+6*Math.sin(S.t*30);poly(c,[[bx+bw*.3,fl],[bx+bw*.7,fl],[bx+bw/2,fl+fh]],C.hot,.85);arw(c,bx-12,fl-10,bx-12,y0+30,C.acc);tx(c,'a',bx-24,y0+bh/2,C.acc,{w:700})}
+  else{c.fillStyle=C.line;c.fillRect(bx-14,fl,bw+28,H-fl);tx(c,'지구 표면',bx+bw/2,fl+16,C.mut,{a:'center',s:12});arw(c,bx+bw+12,y0+30,bx+bw+12,fl-10,C.hot);tx(c,'g',bx+bw+20,y0+bh/2,C.hot,{w:700})}
+  c.strokeStyle=C.ink;c.lineWidth=2.5;c.strokeRect(bx,y0,bw,bh);
+  tx(c,i?'② 지구 위에 정지 (g = a)':'① 우주에서 위로 가속 (a)',bx+bw/2,y0-14,C.ink,{a:'center',w:700,s:13});
+  const tb=Math.max(0,S.t-.3),drop=Math.min(2.2,P.a*tb*tb/2);dot(c,bx+bw*.3,fl-(2.2-drop)*pxm-8,8,C.hot);ln(c,[[bx+bw*.3-14,fl-2.2*pxm-18],[bx+bw*.3+4,fl-2.2*pxm-18]],C.mut,3);
+  const u=Math.min(1,S.t/1.6),dy=bh*.45*P.a/30,ys=y0+bh*.25,pts=[];for(let j=0;j<=30;j++){const q=u*j/30;pts.push([bx+q*bw,ys+dy*q*q])}
+  ln(c,pts,C.hi,4);dot(c,pts[30][0],pts[30][1],5,C.hi);if(u>=1)tx(c,'빛',bx+bw-16,ys+dy+14,C.ink,{a:'right',s:12})}
+ tx(c,'안에서 보면 두 상황이 완전히 똑같다 → 등가 원리 (빛의 휨은 과장해서 그림)',W/2,H-14,C.ink,{a:'center',s:12,w:700,bg:C.bg});
+ return{r:[['가속도 a',P.a+' m/s²'],['공이 바닥까지',f(Math.sqrt(4.4/P.a),2)+' s'],['빛의 경로','아래로 휨'],['①과 ②의 차이','구별 불가']],
+ say:'가속도를 키우면 ①과 ② 모두에서 공이 더 빨리 떨어지고 빛도 더 많이 휜다. <b>항상 똑같이</b> 변한다는 것이 핵심.'}},
+gens:[pool([
+ ['우주 공간에서 위쪽으로 가속도 g로 가속하는 엘리베이터 안의 사람이 손에서 공을 놓으면?','지구에서처럼 바닥으로 g로 떨어지는 것으로 보인다',['공이 공중에 떠 있다','공이 천장으로 올라간다','공이 옆으로 움직인다'],['공은 관성에 의해 그대로 있고, 바닥이 가속하며 다가온다','안에서는 공이 떨어지는 것과 똑같이 보인다 → 관성력 = 중력처럼 느껴짐']],
+ ['등가 원리의 내용으로 옳은 것은?','관성력과 중력은 구별할 수 없다',['빛의 속력은 관찰자에 따라 다르다','질량은 에너지로 바뀔 수 없다','모든 운동은 절대적이다'],['가속 좌표계의 관성력과 중력의 효과는 어떤 실험으로도 구분할 수 없다','일반 상대성 이론의 출발점']],
+ ['위로 가속하는 엘리베이터 안에서 수평으로 쏜 빛은 안의 관찰자에게 어떻게 보이는가?','바닥 쪽으로 휘어진다',['직진한다','천장 쪽으로 휘어진다','멈춘다'],['빛이 가로지르는 동안 엘리베이터가 위로 가속 → 안에서는 빛이 아래로 휨','등가 원리에 따라 중력도 빛을 휘게 한다']],
+ ['중력 렌즈 현상에 대한 설명으로 옳은 것은?','질량이 큰 천체 주위의 휘어진 시공간을 따라 빛의 경로가 휘는 현상',['빛이 유리 렌즈를 통과하며 굴절되는 현상','블랙홀이 빛을 반사하는 현상','빛의 속력이 0이 되는 현상'],['질량이 시공간을 휘게 하고, 빛은 휘어진 시공간을 따라 진행']],
+ ['블랙홀에 대한 설명으로 옳은 것은?','시공간이 극도로 휘어져 빛조차 빠져나올 수 없다',['빛을 모두 반사하는 천체이다','질량이 매우 작은 천체이다','중력이 없는 공간이다'],['엄청난 질량이 좁은 곳에 모여 시공간이 극단적으로 휘어진 곳']],
+ ['지표면 가까이(중력이 강한 곳)에 있는 시계는 높은 곳(중력이 약한 곳)의 시계보다?','느리게 간다',['빠르게 간다','똑같이 간다','멈춘다'],['중력에 의한 시간 지연: 중력이 강할수록 시간이 느리게 흐른다','GPS 위성 시계를 보정해야 하는 이유 중 하나']]])]},
+
+/* 5. 역학적 에너지 보존 */
+{id:'energy',unit:1,title:'역학적 에너지 보존',short:'역학적 에너지',
+lead:'마찰이 없으면 <mark>위치 에너지 + 운동 에너지 = 일정</mark>. 마찰을 켜면 줄어든 만큼 <mark>열에너지</mark>가 생긴다 — 이게 열역학의 시작.',
+concept:['운동 에너지 <i>E<sub>k</sub></i> = ½<i>mv</i>² (빠를수록), 위치 에너지 <i>E<sub>p</sub></i> = <i>mgh</i> (높을수록).','마찰·공기 저항이 없으면 <mark><i>E<sub>p</sub></i> + <i>E<sub>k</sub></i> = 일정</mark> (역학적 에너지 보존).',
+ '마찰이 있으면 줄어든 역학적 에너지만큼 <mark>열에너지</mark>가 생긴다 → <b>전체 에너지는 보존</b>. 슬라이더의 "마찰"을 올려 보자.','일–운동 에너지 정리: 알짜힘이 한 일 = 운동 에너지 변화량.'],
+formulas:[
+ {nm:'운동 에너지',eq:'<i>E<sub>k</sub></i> = ½<i>mv</i><sup>2</sup>',vs:'속력 2배 → 4배'},{nm:'중력 퍼텐셜 에너지',eq:'<i>E<sub>p</sub></i> = <i>mgh</i>',vs:'기준면에서의 높이 h'},
+ {nm:'역학적 에너지 보존',eq:'<i>mgh</i> + ½<i>mv</i><sup>2</sup> = 일정',vs:'마찰·저항이 없을 때만'},
+ {nm:'높이 h에서 떨어진 속력',eq:`<i>v</i> = ${rt('2<i>gh</i>')}`,vs:'질량과 무관!'},
+ {nm:'일–운동 에너지 정리',eq:'<i>W</i> = <i>Fs</i> = Δ<i>E<sub>k</sub></i>',vs:'한 일만큼 운동 에너지가 변한다'}],
+controls:[{id:'h',l:'놓는 높이 h',min:1,max:10,st:.05,v:6,u:'m'},{id:'m',l:'질량 m',min:1,max:10,st:1,v:2,u:'kg'},{id:'b',l:'마찰 (저항 정도)',min:0,max:.6,st:.05,v:0,u:''}],
+reset:(P,S)=>{S.x=-10*Math.sqrt(P.h/10);S.v=0;S.Q=0},
+buttons:[{l:'다시 놓기',on:(P,S,t)=>t.reset(P,S)}],
+frame(c,W,H,dt,P,S,C){
+ const m=P.m,E0=m*G*P.h,LL=10,HT=10,n=30,hs=dt/n;
+ for(let i=0;i<n;i++){const yp=2*HT*S.x/(LL*LL),cs=1/Math.sqrt(1+yp*yp),sn=yp*cs;S.v+=(-G*sn-P.b*S.v)*hs;S.x+=S.v*cs*hs;S.Q+=m*P.b*S.v*S.v*hs;
+  S.x=Math.max(-LL,Math.min(LL,S.x));const ek=E0-m*G*HT*(S.x/LL)**2-S.Q;if(ek>E0*.002)S.v=Math.sign(S.v||1)*Math.sqrt(2*ek/m)}
+ S.Q=Math.min(S.Q,E0);
+ const y=HT*(S.x/LL)**2,Ep=m*G*y,Ek=Math.max(0,E0-Ep-S.Q),v=Math.abs(S.v);
+ const nar=W<560,Wt=nar?W:W*.66,Ht=nar?H*.62:H,s=Math.min((Wt-50)/(2*LL),(Ht-50)/(HT*1.05)),cxT=34+(Wt-34)/2,X=x=>cxT+x*s,Y=v=>Ht-26-v*s;
+ const tr=[];for(let i=0;i<=80;i++){const x=-LL+2*LL*i/80;tr.push([X(x),Y(HT*(x/LL)**2)])}
+ poly(c,[...tr,[X(LL),Y(0)],[X(-LL),Y(0)]],C.line,.5);ln(c,tr,C.ink,3);
+ for(let k=0;k<=10;k+=2){ln(c,[[X(-LL)-18,Y(k)],[X(-LL)-12,Y(k)]],C.mut,1);tx(c,k+'',X(-LL)-22,Y(k),C.mut,{a:'right',s:11})}
+ tx(c,'높이(m)',4,14,C.mut,{s:11});
+ ln(c,[[X(-LL),Y(P.h)],[X(LL),Y(P.h)]],C.hot,1.5,[6,5]);tx(c,`처음 높이 ${f(P.h,1)} m`,X(LL)-4,Y(P.h)-10,C.hot,{a:'right',s:12,bg:C.bg});
+ const yp=2*HT*S.x/(LL*LL),cs=1/Math.sqrt(1+yp*yp),sn=yp*cs,br=8+m*.7,bx=X(S.x)-sn*br,by=Y(y)-cs*br,sgn=Math.sign(S.v);
+ if(v>.3)arw(c,bx,by,bx+cs*sgn*v*6,by-sn*sgn*v*6,C.acc);dot(c,bx,by,br,C.hot);
+ const bars=[['위치',Ep,C.acc],['운동',Ek,C.hot],['열',S.Q,C.mut]];
+ if(nar){const y0=Ht+6,bl=W-130;tx(c,`에너지 막대 (전체 ${f(E0,0)} J)`,12,y0+8,C.ink,{s:13,w:700});
+  bars.forEach(([l,val,col],i)=>{const y=y0+26+i*30;tx(c,l,12,y+9,C.ink,{s:12});c.globalAlpha=.25;c.fillStyle=C.line;c.fillRect(54,y,bl,18);c.globalAlpha=1;c.fillStyle=col;c.fillRect(54,y,bl*val/E0,18);tx(c,f(val,0)+' J',W-12,y+9,C.mut,{a:'right',s:12})})}
+ else{const bx0=Wt+14,bwid=(W-bx0-14)/3,top=40,bh=H-top-46;
+ tx(c,'에너지 막대',bx0,16,C.ink,{s:13,w:700});
+ bars.forEach(([l,val,col],i)=>{const x=bx0+i*bwid+4,hh=bh*val/E0;c.fillStyle=col;c.fillRect(x,top+bh-hh,bwid-8,hh);tx(c,l,x+(bwid-8)/2,H-30,C.ink,{a:'center',s:12});tx(c,f(val,0),x+(bwid-8)/2,H-14,C.mut,{a:'center',s:11})});
+ ln(c,[[bx0,top],[W-10,top]],C.ink,1,[4,4]);tx(c,`전체 ${f(E0,0)} J`,W-12,top-10,C.ink,{a:'right',s:11});}
+ return{r:[['높이 h',f(y,2)+' m'],['속력 v',f(v,2)+' m/s'],['위치 에너지 E<sub>p</sub>',f(Ep,1)+' J'],['운동 에너지 E<sub>k</sub>',f(Ek,1)+' J'],['역학적 에너지',f(Ep+Ek,1)+' J'],['열에너지',f(S.Q,1)+' J']],
+ say:P.b===0?'마찰이 0이면 위치 막대 + 운동 막대의 합이 언제나 점선(전체 에너지)에 닿는다 → <b>역학적 에너지 보존</b>.':'마찰이 있으면 공이 처음 높이까지 못 올라간다. 사라진 역학적 에너지는 <b>열</b> 막대로 옮겨 갔다 → 전체 에너지는 보존 (다음 단원: 열역학 제1법칙).'}},
+gens:[
+ ()=>{const [h,v]=pick([[5,10],[20,20],[45,30],[1.25,5],[1.8,6],[3.2,8],[7.2,12]]);
+  return{type:'num',q:`마찰이 없는 곡면의 높이 <b>${h} m</b>인 곳에서 공을 가만히 놓았다. 가장 낮은 곳(높이 0)에서 공의 속력은? (g = 10 m/s²)`,ans:v,unit:'m/s',
+  steps:['역학적 에너지 보존: 처음 위치 에너지 = 바닥에서 운동 에너지','mgh = ½mv² → v = √(2gh)  (질량 m은 약분되어 사라진다!)',`v = √(2 × 10 × ${h}) = √${2*10*h} = <b>${v} m/s</b>`],sim:h<=10?{h,b:0}:null}},
+ ()=>{const v=pick([2,4,6,8,10,12,14]),h=v*v/20;
+  return{type:'num',q:`공을 연직 위로 <b>${v} m/s</b>의 속력으로 던졌다. 공이 올라가는 최고 높이는? (g = 10 m/s², 공기 저항 무시)`,ans:h,unit:'m',
+  steps:['처음 운동 에너지 = 최고점의 위치 에너지 (최고점에서 v = 0)','½mv² = mgh → h = v² / 2g',`h = ${v}² / 20 = <b>${f(h,2)} m</b>`],sim:h>=1&&h<=10?{h,b:0}:null}},
+ ()=>{const m=rnd(1,5),h1=rnd(5,10),h2=rnd(1,h1-2),Q=m*G*(h1-h2);
+  return{type:'num',q:`질량 <b>${m} kg</b>인 공을 높이 <b>${h1} m</b>인 곡면에서 놓았더니, 마찰 때문에 반대편에서 <b>${h2} m</b> 높이까지만 올라갔다. 마찰로 발생한 열에너지는? (g = 10 m/s²)`,ans:Q,unit:'J',
+  steps:[`처음 역학적 에너지 = mgh₁ = ${m} × 10 × ${h1} = ${m*G*h1} J`,`나중 역학적 에너지 = mgh₂ = ${m} × 10 × ${h2} = ${m*G*h2} J`,`줄어든 만큼이 열에너지: <b>${Q} J</b> (전체 에너지는 보존!)`],sim:{h:h1,m,b:.15}}},
+ ()=>{const m=pick([1,2,4,5]),F=pick([2,4,5,10,20]),s=pick([2,4,5,8,10]),Wk=F*s,v=Math.sqrt(2*Wk/m);
+  return{type:'num',q:`마찰이 없는 수평면에 정지해 있던 <b>${m} kg</b> 물체에 <b>${F} N</b>의 힘을 수평으로 계속 작용하여 <b>${s} m</b> 이동시켰다. 이때 물체의 속력은?`,ans:v,unit:'m/s',
+  steps:['일–운동 에너지 정리: 힘이 한 일 = 운동 에너지 변화',`W = Fs = ${F} × ${s} = ${Wk} J`,`½ × ${m} × v² = ${Wk} → v = √(${2*Wk}/${m}) = <b>${f(v,2)} m/s</b>`]}},
+ pool([
+  ['역학적 에너지가 보존되는 조건은?','마찰과 공기 저항이 없을 때',['물체가 무거울 때','속력이 일정할 때','높이가 높을 때'],['마찰·저항이 있으면 역학적 에너지 일부가 열에너지로 바뀐다']],
+  ['마찰이 있는 곡면에서 공의 역학적 에너지가 줄어들었다. 줄어든 에너지는?','열에너지 등으로 바뀌었고, 전체 에너지는 보존된다',['완전히 사라졌다','위치 에너지로만 바뀌었다','질량이 줄어들었다'],['에너지 보존 법칙: 형태만 바뀔 뿐 총량은 일정','→ 열역학 제1법칙으로 이어진다']],
+  ['마찰 없는 곡면의 같은 높이에서 1 kg 공과 4 kg 공을 놓았다. 바닥에서 두 공의 속력은?','같다',['4 kg 공이 2배 빠르다','1 kg 공이 2배 빠르다','4 kg 공이 4배 빠르다'],['v = √(2gh) — 질량과 무관','단, 운동 에너지는 4 kg 공이 4배']]])]},
+
+/* 6. 열역학 제1법칙 */
+{id:'thermo1',unit:1,title:'열역학 제1법칙',short:'열역학 제1법칙',
+lead:'기체에 준 열 <i>Q</i>는 <mark>내부 에너지 증가 Δ<i>U</i></mark>와 <mark>기체가 밖에 한 일 <i>W</i></mark>로 나뉜다. 결국 <b>에너지 보존 법칙</b>이다.',
+concept:['<mark>내부 에너지 <i>U</i></mark> = 기체 분자 운동 에너지의 총합. 이상 기체는 <b>온도만</b> 보면 된다 (<i>T</i>↑ ⇔ <i>U</i>↑).',
+ '외우는 법: <b>들어온 돈(Q) = 저축(ΔU) + 지출(W)</b>.','기체가 한 일 <i>W</i> = <i>P</i>Δ<i>V</i> = <mark>P–V 그래프 아래 넓이</mark>. 팽창하면 W > 0, 압축되면 W < 0.',
+ '아래 과정을 하나씩 골라 슬라이더를 움직이며 Q, W, ΔU 부호가 어떻게 바뀌는지 보자.'],
+extra:`<h3>부호 규칙</h3><table class="t"><tr><th></th><th>+ (양수)</th><th>− (음수)</th></tr><tr><td><i>Q</i></td><td>열 흡수</td><td>열 방출</td></tr><tr><td><i>W</i></td><td>팽창 (기체가 일을 함)</td><td>압축 (일을 받음)</td></tr><tr><td>Δ<i>U</i></td><td>온도 상승</td><td>온도 하강</td></tr></table>
+<h3>네 가지 과정 한눈에</h3><table class="t"><tr><th>과정</th><th>조건</th><th>그래서</th></tr><tr><td>등적</td><td><i>W</i> = 0</td><td><i>Q</i> = Δ<i>U</i></td></tr><tr><td>등압</td><td><i>W</i> = <i>P</i>Δ<i>V</i></td><td><i>Q</i> = Δ<i>U</i> + <i>P</i>Δ<i>V</i></td></tr><tr><td>등온</td><td>Δ<i>U</i> = 0</td><td><i>Q</i> = <i>W</i></td></tr><tr><td>단열</td><td><i>Q</i> = 0</td><td><i>W</i> = −Δ<i>U</i></td></tr></table>`,
+formulas:[
+ {nm:'열역학 제1법칙',eq:'<i>Q</i> = Δ<i>U</i> + <i>W</i>',vs:'받은 열 = 내부 에너지 증가 + 기체가 한 일'},
+ {nm:'기체가 한 일 (압력 일정)',eq:'<i>W</i> = <i>P</i>Δ<i>V</i>',vs:'P–V 그래프 아래 넓이'},
+ {nm:'단원자 기체 내부 에너지 변화',eq:`Δ<i>U</i> = ${fr('3','2')}<i>nR</i>Δ<i>T</i>`,vs:'등압이면 ³⁄₂PΔV와 같다'},
+ {nm:'이상 기체 상태 방정식',eq:'<i>PV</i> = <i>nRT</i>',vs:'T는 절대 온도(K)'},
+ {nm:'단위 꿀팁',eq:'1 kPa × 1 L = 1 J',vs:'10³ Pa × 10⁻³ m³ = 1 J'}],
+controls:[{id:'proc',l:'과정 선택',opts:[['iso_p','등압 과정 (압력 일정)'],['iso_v','등적 과정 (부피 일정)'],['iso_t','등온 과정 (온도 일정)'],['adi','단열 과정 (열 출입 없음)']],v:'iso_p'},
+ {id:'x',l:'나중/처음 부피 V₂/V₁',min:.5,max:2,st:.01,v:1.5,u:'배'},{id:'P1',l:'처음 압력 P₁',min:50,max:200,st:10,v:100,u:'kPa'},{id:'V1',l:'처음 부피 V₁',min:5,max:15,st:1,v:10,u:'L'}],
+label:(id,P)=>id==='x'?(P.proc==='iso_v'?'나중/처음 압력 P₂/P₁':'나중/처음 부피 V₂/V₁'):null,
+reset:()=>{},
+frame(c,W,H,dt,P,S,C){
+ const o=thermo(P),nar=W<560,A=nar?{x:0,y:0,w:W,h:H*.42}:{x:0,y:0,w:W*.38,h:H},B=nar?{x:0,y:H*.42,w:W,h:H*.58}:{x:W*.38,y:0,w:W*.62,h:H};
+ const cw=Math.min(A.w*.5,150),ch=A.h-(nar?40:84),cxl=A.x+(A.w-cw)/2,cb=A.y+A.h-(nar?22:46),ctop=cb-ch,gh=ch*o.V2/(P.V1*2.15),pY=cb-gh;
+ const tc=Math.max(0,Math.min(1,(o.T2-150)/450));c.globalAlpha=.22;c.fillStyle=C.cold;c.fillRect(cxl,pY,cw,gh);c.globalAlpha=tc*.38;c.fillStyle=C.hot;c.fillRect(cxl,pY,cw,gh);c.globalAlpha=1;
+ if(!S.pt)S.pt=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),a:Math.random()*6.28}));
+ const sp=.55*Math.sqrt(o.T2/300);S.pt.forEach(p=>{p.x+=Math.cos(p.a)*sp*dt;p.y+=Math.sin(p.a)*sp*dt*cw/Math.max(gh,20);
+  if(p.x<0||p.x>1){p.a=PI-p.a;p.x=Math.max(0,Math.min(1,p.x))}if(p.y<0||p.y>1){p.a=-p.a;p.y=Math.max(0,Math.min(1,p.y))}dot(c,cxl+5+p.x*(cw-10),pY+5+p.y*Math.max(0,gh-10),2.6,C.ink,.75)});
+ if(P.proc==='adi'){for(let k=ctop;k<cb;k+=9){ln(c,[[cxl-12,k+9],[cxl-4,k]],C.mut,1);ln(c,[[cxl+cw+4,k+9],[cxl+cw+12,k]],C.mut,1)}}
+ ln(c,[[cxl,ctop],[cxl,cb],[cxl+cw,cb],[cxl+cw,ctop]],C.ink,3);
+ c.fillStyle=C.mut;c.fillRect(cxl+2,pY-10,cw-4,10);ln(c,[[cxl+cw/2,pY-10],[cxl+cw/2,Math.max(A.y+4,pY-40)]],C.mut,4);
+ if(P.proc==='iso_v'){c.fillStyle=C.ink;c.fillRect(cxl-6,pY-16,10,6);c.fillRect(cxl+cw-4,pY-16,10,6)}
+ const lab=P.proc==='adi'?'단열 — 열 출입 없음':o.Q>1?`열 ${f(o.Q,0)} J 흡수`:o.Q<-1?`열 ${f(-o.Q,0)} J 방출`:'열 출입 없음';
+ if(o.Q>1&&P.proc!=='adi')for(let k=0;k<4;k++){const fx0=cxl+cw*(k+.5)/4,fh=10+4*Math.sin(performance.now()/90+k);poly(c,[[fx0-7,cb+fh+8],[fx0+7,cb+fh+8],[fx0,cb+4]],C.hot,.85)}
+ if(o.Q<-1&&P.proc!=='adi')for(let k=0;k<4;k++){const fx0=cxl+cw*(k+.5)/4;arw(c,fx0,cb+4,fx0,cb+18,C.cold,2)}
+ tx(c,lab,cxl+cw/2,Math.min(A.y+A.h-8,cb+(nar?14:30)),o.Q>1?C.hot:o.Q<-1?C.cold:C.mut,{a:'center',s:12,w:700,bg:C.bg});
+ tx(c,`T = ${f(o.T2,0)} K`,cxl+cw/2,pY+Math.max(12,gh/2),C.ink,{a:'center',s:12,w:700,bg:C.bg});
+ const pk=Math.max(P.P1,thermo(P,.5).P2,thermo(P,2).P2)*1.12,Vm=P.V1*2.25,g={x:B.x+50,y:B.y+26,w:B.w-68,h:B.h-70};
+ const {X,Y}=axes(c,g,Vm,pk,'부피 V (L)','압력 P (kPa)',C);
+ const iso=[];for(let i=0;i<=50;i++){const V=Vm*(.12+.88*i/50),p=P.P1*P.V1/V;if(p<=pk)iso.push([X(V),Y(p)])}ln(c,iso,C.mut,1,[3,5]);
+ if(iso.length)tx(c,'처음 온도의 등온선',iso[0][0]+8,iso[0][1]+4,C.mut,{s:11});
+ const path=[];for(let i=0;i<=40;i++){const s2=thermo(P,1+(P.x-1)*i/40);path.push([X(s2.V2),Y(s2.P2)])}
+ if(Math.abs(o.W)>.5){poly(c,[...path,[X(o.V2),Y(0)],[X(o.V1),Y(0)]],o.W>0?C.acc:C.hot,.18);tx(c,`넓이 = W = ${sg(o.W)} J`,X((o.V1+o.V2)/2),Y(Math.min(o.P1,o.P2)/2),o.W>0?C.acc:C.hot,{a:'center',s:12,w:700,bg:C.bg})}
+ ln(c,path,C.hot,3);if(Math.abs(P.x-1)>.02)arw(c,path[36][0],path[36][1],path[40][0],path[40][1],C.hot,3);
+ dot(c,X(o.V1),Y(o.P1),5,C.ink);tx(c,'1 (처음)',X(o.V1)+8,Y(o.P1)-12,C.ink,{s:12,w:700});dot(c,X(o.V2),Y(o.P2),5,C.hot);if(Math.abs(P.x-1)>.02)tx(c,'2 (나중)',X(o.V2)+8,Y(o.P2)+14,C.hot,{s:12,w:700});
+ const up=P.x>1.001,dn=P.x<.999;let say='슬라이더를 움직여 상태를 바꿔 보자.';
+ if(P.proc==='iso_v')say=up?'부피가 그대로라 피스톤이 안 움직인다 → <b>W = 0</b>. 받은 열이 전부 내부 에너지로 → 온도 상승.':dn?'W = 0인 채로 열을 내보낸 만큼 내부 에너지가 줄어 온도가 내려간다.':say;
+ if(P.proc==='iso_p')say=up?'받은 열 Q 중 <b>3/5는 내부 에너지(온도↑)</b>, <b>2/5는 피스톤을 미는 일 W</b>로 쓰였다 (단원자 기체).':dn?'압축되며 일을 받고(W < 0) 온도도 내려가서, 그만큼 열을 더 많이 내보낸다(Q < 0).':say;
+ if(P.proc==='iso_t')say=up?'온도가 그대로 → <b>ΔU = 0</b>. 받은 열이 전부 외부에 한 일로 바뀐다 (Q = W).':dn?'압축으로 받은 일만큼 열을 밖으로 내보낸다 (Q = W < 0). 온도는 그대로.':say;
+ if(P.proc==='adi')say=up?'열 출입이 없다(Q = 0). 밖에 한 일만큼 내부 에너지가 줄어 <b>온도가 내려간다</b> (단열 팽창 = 냉각).':dn?'받은 일만큼 내부 에너지가 늘어 <b>온도가 올라간다</b> (단열 압축 = 가열 — 자전거 펌프가 뜨거워지는 이유).':say;
+ return{r:[['열 Q',sg(o.Q)+' J'],['일 W',sg(o.W)+' J'],['내부 에너지 ΔU',sg(o.dU)+' J'],['온도',`${f(o.T1,0)} → ${f(o.T2,0)} K`],['압력 P₂',f(o.P2,0)+' kPa'],['부피 V₂',f(o.V2,1)+' L'],['Q = ΔU + W',`${sg(o.Q)} = ${sg(o.dU)} + (${sg(o.W)})`]],say}},
+gens:[
+ ()=>{let Q,Wk;do{Q=pick([1,-1])*rnd(1,10)*100;Wk=pick([1,1,-1])*rnd(1,8)*50}while(Q===Wk);const dU=Q-Wk,k=pick(['dU','W','Q']);
+  const sQ=Q>0?`열 ${Q} J을 흡수했다`:`열 ${-Q} J을 방출했다`,sW=Wk>0?`외부에 ${Wk} J의 일을 했다`:`외부로부터 ${-Wk} J의 일을 받았다`,sU=dU>0?`내부 에너지가 ${dU} J 증가했다`:dU<0?`내부 에너지가 ${-dU} J 감소했다`:'내부 에너지는 변하지 않았다';
+  const rule='부호 규칙: 흡수 Q > 0 · 방출 Q < 0 / 기체가 일을 함 W > 0 · 일을 받음 W < 0';
+  if(k==='dU')return{type:'num',q:`어떤 이상 기체에 대해 다음을 알고 있다.<ul><li>${sQ}</li><li>${sW}</li></ul>기체의 내부 에너지 변화량 ΔU는? <small>(감소하면 − 부호를 붙이세요)</small>`,ans:dU,unit:'J',steps:[rule,`Q = ${sg(Q)} J, W = ${sg(Wk)} J`,`ΔU = Q − W = (${sg(Q)}) − (${sg(Wk)}) = <b>${sg(dU)} J</b>`,dU>0?'→ 내부 에너지 증가 = 온도 상승':dU<0?'→ 내부 에너지 감소 = 온도 하강':'→ 온도 변화 없음']};
+  if(k==='W')return{type:'num',q:`어떤 이상 기체에 대해 다음을 알고 있다.<ul><li>${sQ}</li><li>${sU}</li></ul>기체가 외부에 한 일 W는? <small>(일을 받았다면 − 부호)</small>`,ans:Wk,unit:'J',steps:[rule,`Q = ${sg(Q)} J, ΔU = ${sg(dU)} J`,`W = Q − ΔU = (${sg(Q)}) − (${sg(dU)}) = <b>${sg(Wk)} J</b>`,Wk>0?'→ 양수: 기체가 팽창하며 일을 했다':'→ 음수: 기체가 압축되며 일을 받았다']};
+  return{type:'num',q:`어떤 이상 기체에 대해 다음을 알고 있다.<ul><li>${sW}</li><li>${sU}</li></ul>기체가 흡수한 열량 Q는? <small>(방출했다면 − 부호)</small>`,ans:Q,unit:'J',steps:[rule,`W = ${sg(Wk)} J, ΔU = ${sg(dU)} J`,`Q = ΔU + W = (${sg(dU)}) + (${sg(Wk)}) = <b>${sg(Q)} J</b>`]}},
+ ()=>{const Pp=pick([100,150,200]);let V1,V2;do{V1=rnd(5,12);V2=V1+(Math.random()<.75?1:-1)*rnd(1,6)}while(V2<V1*.5||V2>V1*2);
+  const Wk=Pp*(V2-V1),k=pick(['W','dU','Q']),ex=V2>V1?'팽창':'압축';
+  const q=`압력이 <b>${Pp} kPa</b>로 일정하게 유지되면서 단원자 이상 기체의 부피가 <b>${V1} L</b>에서 <b>${V2} L</b>로 ${ex}했다.<br>`,s0='단위 꿀팁: 1 kPa × 1 L = 10³ Pa × 10⁻³ m³ = <b>1 J</b>',s1=`W = PΔV = ${Pp} × (${V2} − ${V1}) = ${sg(Wk)} J`,sim={proc:'iso_p',x:V2/V1,P1:Pp,V1};
+  if(k==='W')return{type:'num',q:q+'기체가 외부에 한 일 W는? <small>(받았다면 −)</small>',ans:Wk,unit:'J',steps:[s0,s1,`답: <b>${sg(Wk)} J</b>`],sim};
+  if(k==='dU')return{type:'num',q:q+'기체의 내부 에너지 변화량 ΔU는?',ans:1.5*Wk,unit:'J',steps:[s0,s1,`단원자 기체: ΔU = ³⁄₂nRΔT = ³⁄₂PΔV = ³⁄₂ × (${sg(Wk)})`,`답: <b>${sg(1.5*Wk)} J</b>`],sim};
+  return{type:'num',q:q+'기체가 흡수한 열량 Q는? <small>(방출했다면 −)</small>',ans:2.5*Wk,unit:'J',steps:[s0,s1,`ΔU = ³⁄₂PΔV = ${sg(1.5*Wk)} J`,`Q = ΔU + W = ⁵⁄₂PΔV = <b>${sg(2.5*Wk)} J</b>`],sim}},
+ ()=>{const V=rnd(5,15),P1=rnd(50,150,10);let P2;do{P2=P1+(Math.random()<.75?1:-1)*rnd(2,10)*10}while(P2<P1*.5||P2>P1*2);const Q=1.5*V*(P2-P1);
+  return{type:'num',q:`부피가 <b>${V} L</b>로 일정한 용기 속 단원자 이상 기체의 압력이 <b>${P1} kPa</b>에서 <b>${P2} kPa</b>로 ${P2>P1?'증가':'감소'}했다. 기체가 흡수한 열량은? <small>(방출했다면 −)</small>`,ans:Q,unit:'J',
+  steps:['부피 변화가 없다 → W = 0 → Q = ΔU',`ΔU = ³⁄₂nRΔT = ³⁄₂VΔP = ³⁄₂ × ${V} × (${P2} − ${P1})`,`답: <b>${sg(Q)} J</b> (kPa × L = J)`],sim:{proc:'iso_v',x:P2/P1,P1,V1:V}}},
+ pool([
+  ['단열 팽창하는 기체의 온도는?','내려간다',['올라간다','변하지 않는다','알 수 없다'],['단열: Q = 0 → 0 = ΔU + W','팽창하면 W > 0 → ΔU < 0 → 온도 하강']],
+  ['등온 과정에서 기체가 열 300 J을 흡수했다. 기체가 외부에 한 일은?','300 J',['0 J','150 J','−300 J'],['등온 → 온도 일정 → ΔU = 0','Q = ΔU + W → W = Q = 300 J']],
+  ['등적 과정에서 기체가 외부에 한 일은?','0',['PV','Q','ΔU'],['부피 변화가 없으면 피스톤이 안 움직인다 → W = PΔV = 0','그래서 등적 과정은 Q = ΔU']],
+  ['자전거 바퀴에 펌프로 공기를 빠르게 넣으면 펌프가 뜨거워진다. 가장 알맞은 설명은?','단열 압축으로 기체의 내부 에너지가 증가했기 때문',['등온 팽창했기 때문','기체가 열을 흡수했기 때문','기체가 외부에 일을 했기 때문'],['빠른 압축 → 열이 빠져나갈 시간이 없음 (Q ≈ 0)','일을 받음(W < 0) → ΔU = −W > 0 → 온도 상승']],
+  ['이상 기체의 내부 에너지를 결정하는 것은?','절대 온도',['부피','압력만','용기의 모양'],['내부 에너지 = 분자 운동 에너지의 합 ∝ 절대 온도 T','단원자 기체: U = ³⁄₂nRT']],
+  ['P–V 그래프에서 과정 곡선 아래의 넓이가 나타내는 것은?','기체가 한 일',['내부 에너지','흡수한 열량','온도'],['W = PΔV → 그래프 아래 넓이']],
+  ['열역학 제1법칙 Q = ΔU + W가 뜻하는 것은?','에너지 보존 법칙',['열은 고온에서 저온으로만 흐른다','열효율 100% 기관은 불가능하다','엔트로피는 증가한다'],['기체에 준 열 = 내부 에너지 증가 + 기체가 한 일','나머지 보기는 모두 제2법칙의 내용']]])]},
+
+/* 7. 열기관과 열역학 제2법칙 */
+{id:'engine',unit:1,title:'열기관과 열역학 제2법칙',short:'열기관 · 제2법칙',
+lead:'열기관은 뜨거운 곳의 열 <i>Q</i>₁으로 일 <i>W</i>를 하고 남은 열 <i>Q</i>₂를 버린다. <mark><i>Q</i>₂는 절대 0이 될 수 없다</mark> — 이것이 제2법칙.',
+concept:['열기관: 고열원에서 <i>Q</i>₁을 받아 일 <i>W</i>를 하고, <i>Q</i>₂를 저열원에 버린다 (자동차 엔진, 화력 발전소).','에너지 보존(제1법칙): <i>Q</i>₁ = <i>W</i> + <i>Q</i>₂. 열효율 <i>e</i> = <i>W</i> / <i>Q</i>₁.',
+ '<mark>열역학 제2법칙</mark>: 열은 스스로 고온 → 저온으로만 흐른다. <b>효율 100% 열기관은 불가능</b>.','자연 현상은 무질서도(엔트로피)가 증가하는 방향으로 일어난다 → 되돌릴 수 없는 비가역 과정.',
+ '이상적인 최대 효율(카르노 기관): <i>e</i> = 1 − <i>T</i>₂/<i>T</i>₁ — <mark>반드시 켈빈(K) 온도</mark>로!'],
+formulas:[
+ {nm:'열기관의 에너지 보존',eq:'<i>Q</i><sub>1</sub> = <i>W</i> + <i>Q</i><sub>2</sub>',vs:'받은 열 = 한 일 + 버린 열'},
+ {nm:'열효율',eq:`<i>e</i> = ${fr('<i>W</i>','<i>Q</i><sub>1</sub>')} = 1 − ${fr('<i>Q</i><sub>2</sub>','<i>Q</i><sub>1</sub>')}`,vs:'항상 1(100%)보다 작다'},
+ {nm:'카르노 기관 (최대 효율)',eq:`<i>e</i> = 1 − ${fr('<i>T</i><sub>2</sub>','<i>T</i><sub>1</sub>')}`,vs:'T는 절대 온도: K = °C + 273'},
+ {nm:'열역학 제2법칙',eq:'엔트로피 증가 · 효율 < 100%',vs:'열은 저온→고온으로 저절로 흐르지 않는다'}],
+controls:[{id:'Q1',l:'흡수한 열 Q₁',min:100,max:2000,st:50,v:1000,u:'J'},{id:'W',l:'한 일 W',min:0,max:2000,st:10,v:300,u:'J'},{id:'T1',l:'고열원 온도 T₁',min:100,max:1000,st:1,v:327,u:'°C'},{id:'T2',l:'저열원 온도 T₂',min:-100,max:300,st:1,v:27,u:'°C'}],
+reset:(P,S)=>{S.t=0},
+frame(c,W,H,dt,P,S,C){
+ S.t+=dt;const Q1=P.Q1,Wk=P.W,Q2=Q1-Wk,e=Wk/Q1,T1=P.T1+273,T2=P.T2+273,eC=1-T2/T1;let ok=false,st;
+ if(Wk>Q1)st='불가능: 제1법칙(에너지 보존) 위반 — 받은 열보다 많은 일을 할 수 없다';else if(eC<=0)st='불가능: 고열원이 저열원보다 뜨거워야 일을 할 수 있다';
+ else if(Wk>=Q1)st='불가능: 제2법칙 위반 — 열효율 100% 열기관은 없다 (Q₂는 0이 될 수 없다)';else if(e>eC+1e-9)st=`불가능: 제2법칙 위반 — 이 두 온도 사이 최대 효율(카르노)은 ${f(eC*100,1)}%`;
+ else{ok=true;st=`가능한 열기관 ✓ — 효율 ${f(e*100,1)}% ≤ 최대 ${f(eC*100,1)}%`}
+ const cx=W*.4,bw=Math.min(W*.62,360),bh=Math.max(40,H*.16),R=Math.min(H*.13,46),cy=H/2,wf=v=>3+Math.max(0,v)/2000*34;
+ c.globalAlpha=.9;c.fillStyle=C.hot;c.fillRect(cx-bw/2,12,bw,bh);c.fillStyle=C.cold;c.fillRect(cx-bw/2,H-12-bh,bw,bh);c.globalAlpha=1;
+ tx(c,`고열원 T₁ = ${P.T1}°C (${T1} K)`,cx,12+bh/2,'#fff',{a:'center',w:700,s:14});tx(c,`저열원 T₂ = ${P.T2}°C (${T2} K)`,cx,H-12-bh/2,'#fff',{a:'center',w:700,s:14});
+ const seg=(x1,y1,x2,y2,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,hw=w*.9+5;poly(c,[[x2+ux*12,y2+uy*12],[x2-uy*hw,y2+ux*hw],[x2+uy*hw,y2-ux*hw]],col)};
+ const wEnd=Math.min(W-60,cx+R+Math.max(110,W*.3));
+ seg(cx,12+bh,cx,cy-R-14,wf(Q1),C.hot);if(Q2>0)seg(cx,cy+R,cx,H-12-bh-14,wf(Q2),C.cold);if(Wk>0)seg(cx+R,cy,wEnd,cy,wf(Wk),C.acc);
+ for(let k=0;k<5;k++){const ph=(S.t*.7+k/5)%1;dot(c,cx,12+bh+(cy-R-12-bh)*ph,3,'#fff',.9);if(Q2>0)dot(c,cx,cy+R+(H-12-bh-cy-R)*ph,3,'#fff',.9);if(Wk>0&&ok)dot(c,cx+R+(wEnd-cx-R)*ph,cy,3,'#fff',.9)}
+ dot(c,cx,cy,R,C.bg);c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+ const an=ok?S.t*Wk/120:0;for(let k=0;k<6;k++){const a=an+k*PI/3;ln(c,[[cx,cy],[cx+Math.cos(a)*R*.8,cy+Math.sin(a)*R*.8]],C.ink,2)}
+ if(!ok){ln(c,[[cx-R,cy-R],[cx+R,cy+R]],C.hot,4);ln(c,[[cx+R,cy-R],[cx-R,cy+R]],C.hot,4)}
+ tx(c,`Q₁ = ${Q1} J`,cx+wf(Q1)/2+10,(12+bh+cy-R)/2,C.ink,{w:700,bg:C.bg});if(Q2>0)tx(c,`Q₂ = ${Q2} J`,cx+wf(Q2)/2+10,(cy+R+H-12-bh)/2,C.ink,{w:700,bg:C.bg});
+ if(Wk>0)tx(c,`일 W = ${Wk} J`,(cx+R+wEnd)/2,cy-wf(Wk)/2-14,C.acc,{a:'center',w:700,bg:C.bg});
+ tx(c,ok?'가능 ✓':'불가능 ✗',cx-R-12,cy,ok?C.ok:C.hot,{a:'right',w:800,s:16,bg:C.bg});
+ return{r:[['버린 열 Q₂',f(Q2,0)+' J'],['열효율 e',f(e*100,1)+' %'],['카르노 최대 효율',f(eC*100,1)+' %'],['판정',ok?'가능':'불가능']],say:st}},
+gens:[
+ ()=>{const Q1=rnd(4,20)*100,e=pick([.1,.2,.25,.3,.4,.5]),Wk=Q1*e,Q2=Q1-Wk,k=pick(['e','W','Q2']),sim={Q1,W:Wk,T1:527,T2:27};
+  if(k==='e')return{type:'num',q:`열기관이 고열원에서 <b>${Q1} J</b>의 열을 흡수하여 <b>${Wk} J</b>의 일을 했다. 이 열기관의 열효율은 몇 %인가?`,ans:e*100,unit:'%',steps:['열효율 e = W / Q₁',`= ${Wk} / ${Q1} = ${e}`,`답: <b>${e*100}%</b>`],sim};
+  if(k==='W')return{type:'num',q:`열효율이 <b>${e*100}%</b>인 열기관이 고열원에서 <b>${Q1} J</b>의 열을 흡수했다. 이 열기관이 한 일은?`,ans:Wk,unit:'J',steps:['W = e × Q₁',`= ${e} × ${Q1}`,`답: <b>${Wk} J</b>`],sim};
+  return{type:'num',q:`열기관이 고열원에서 <b>${Q1} J</b>의 열을 흡수하여 <b>${Wk} J</b>의 일을 했다. 저열원으로 방출한 열은?`,ans:Q2,unit:'J',steps:['에너지 보존: Q₁ = W + Q₂',`Q₂ = ${Q1} − ${Wk}`,`답: <b>${Q2} J</b>`],sim}},
+ ()=>{const [t1,t2]=pick([[327,27],[227,27],[127,-73],[527,127],[727,227],[327,127],[477,27],[227,-73]]),T1=t1+273,T2=t2+273,e=(1-T2/T1)*100;
+  return{type:'num',q:`고열원 <b>${t1}°C</b>, 저열원 <b>${t2}°C</b> 사이에서 작동하는 열기관의 이론상 최대 열효율(카르노 효율)은 몇 %인가?`,ans:e,unit:'%',
+  steps:['⚠ 반드시 절대 온도로 바꾼다: T(K) = t(°C) + 273',`T₁ = ${t1} + 273 = ${T1} K, T₂ = ${t2} + 273 = ${T2} K`,`e = 1 − T₂/T₁ = 1 − ${T2}/${T1} = <b>${f(e,1)}%</b>`,'(°C 그대로 넣으면 틀린 답이 나온다 — 단골 함정!)'],sim:{Q1:1000,W:Math.round(e/100*1000/10)*10-10,T1:t1,T2:t2}}},
+ ()=>{const [t1,t2]=pick([[327,27],[227,27],[527,127]]),T1=t1+273,T2=t2+273,eC=1-T2/T1,Q1=1000,opt=pick(['ok','2nd','1st','100']);
+  const Wk=opt==='ok'?Math.round(eC*Q1-pick([50,100,150])):opt==='2nd'?Math.round(eC*Q1+pick([50,100])):opt==='1st'?1200:1000;
+  const A='가능하다',B1='불가능 — 제1법칙(에너지 보존) 위반',B2='불가능 — 제2법칙 위반',Cx='주어진 정보로는 판단할 수 없다',right=Wk>Q1?B1:Wk/Q1>eC?B2:A;
+  const p=MC(`고열원 ${t1}°C, 저열원 ${t2}°C 사이에서 작동하는 열기관이 고열원에서 <b>${Q1} J</b>을 흡수해 <b>${Wk} J</b>의 일을 한다고 주장한다. 이 열기관은?`,right,[A,B1,B2,Cx].filter(x=>x!==right),
+   [`최대(카르노) 효율 = 1 − ${T2}/${T1} = ${f(eC*100,1)}%`,`주장하는 효율 = ${Wk}/${Q1} = ${f(Wk/Q1*100,1)}%`,Wk>Q1?'받은 열보다 한 일이 크다 → 에너지 보존(제1법칙) 위반':Wk/Q1>eC?'카르노 효율보다 크다 (또는 100%) → 제2법칙 위반':'카르노 효율보다 작다 → 가능']);p.sim={Q1,W:Wk,T1:t1,T2:t2};return p},
+ ()=>{const p1=rnd(1,3)*100,p2=p1+rnd(1,3)*100,v1=rnd(2,6),v2=v1+rnd(2,6),Wk=(p2-p1)*(v2-v1);
+  return{type:'num',q:`기체가 P–V 그래프에서 압력 <b>${p1}~${p2} kPa</b>, 부피 <b>${v1}~${v2} L</b>인 직사각형 경로를 시계 방향으로 한 바퀴 순환했다. 한 번 순환하는 동안 기체가 한 알짜 일은?`,ans:Wk,unit:'J',
+  steps:['순환 과정의 알짜 일 = 그래프가 둘러싼 넓이 (시계 방향이면 +)',`넓이 = ΔP × ΔV = (${p2} − ${p1}) × (${v2} − ${v1})`,`= ${p2-p1} × ${v2-v1} = <b>${Wk} J</b> (kPa × L = J)`]}},
+ pool([
+  ['열역학 제2법칙에 대한 설명으로 옳은 것은?','열은 스스로 저온에서 고온으로 이동하지 않는다',['열효율 100%인 열기관을 만들 수 있다','에너지의 총량은 보존된다','기체의 내부 에너지는 온도에 비례한다'],['"에너지 총량 보존"은 제1법칙','제2법칙 = 자연 현상의 방향성(비가역성)']],
+  ['열효율 100%인 열기관을 만들 수 없는 근본적인 이유는?','저열원으로 반드시 열을 방출해야 하기 때문 (제2법칙)',['에너지가 보존되지 않기 때문','고열원의 온도가 너무 높기 때문','기체의 양이 부족하기 때문'],['마찰이 0이어도 Q₂ = 0인 기관은 불가능 — 제2법칙','이상적인 최대 효율이 카르노 효율 1 − T₂/T₁']],
+  ['고립계에서 자연적으로 일어나는 변화에서 엔트로피(무질서도)는?','증가하는 방향으로 일어난다',['감소하는 방향으로 일어난다','항상 0이다','변하지 않는다'],['잉크가 물에 퍼지고, 뜨거운 커피가 식는 것 → 엔트로피 증가 = 비가역 과정']],
+  ['카르노 기관의 효율을 높이는 방법으로 옳은 것은?','고열원 온도를 높이거나 저열원 온도를 낮춘다',['고열원과 저열원 온도를 같게 한다','기체의 양을 늘린다','열을 더 빨리 공급한다'],['e = 1 − T₂/T₁ → T₂/T₁이 작을수록 효율↑']]])]},
+
+/* 8. 단진동 */
+{id:'shm',unit:2,title:'단진동 (용수철 · 단진자)',short:'단진동',
+lead:'평형점에서 벗어난 만큼 되돌아가려는 힘(<mark>복원력 <i>F</i> = −<i>kx</i></mark>)을 받으면 물체는 같은 주기로 왕복한다. 이 진동이 파동과 소리의 출발점.',
+concept:['복원력 <i>F</i> = −<i>kx</i>: 많이 벗어날수록 세게, 반대 방향으로 당긴다.','<mark>평형점</mark>: 속력 최대, 가속도 0 / <mark>양 끝</mark>: 속력 0, 가속도 최대.',
+ '주기는 <b>진폭과 무관</b>! 용수철 진자는 <i>m</i>, <i>k</i>로, 단진자는 <i>L</i>, <i>g</i>로만 정해진다 (단진자는 추의 질량과 무관).','역학적 에너지 ½<i>kA</i>²가 운동 에너지 ↔ 탄성 퍼텐셜 에너지로 계속 바뀐다.'],
+formulas:[
+ {nm:'복원력 (훅의 법칙)',eq:'<i>F</i> = −<i>kx</i>',vs:'변위와 반대 방향'},{nm:'용수철 진자의 주기',eq:`<i>T</i> = 2π${rt(fr('<i>m</i>','<i>k</i>'))}`,vs:'무거우면 느리게, 단단하면 빠르게'},
+ {nm:'단진자의 주기',eq:`<i>T</i> = 2π${rt(fr('<i>L</i>','<i>g</i>'))}`,vs:'질량·진폭과 무관 (작은 진폭)'},{nm:'단진동의 최대 속력',eq:'<i>v</i><sub>max</sub> = <i>Aω</i>',vs:'평형점에서 최대, ω = 2π/T'},
+ {nm:'단진동의 역학적 에너지',eq:'<i>E</i> = ½<i>kA</i><sup>2</sup>',vs:'진폭 2배 → 에너지 4배'}],
+controls:[{id:'mode',l:'진자 종류',opts:[['spring','용수철 진자'],['pend','단진자']],v:'spring'},
+ {id:'m',l:'질량 m',min:.5,max:5,st:.5,v:1,u:'kg',show:P=>P.mode==='spring'},{id:'k',l:'용수철 상수 k',min:10,max:200,st:10,v:40,u:'N/m',show:P=>P.mode==='spring'},{id:'A',l:'진폭 A',min:.05,max:.3,st:.01,v:.2,u:'m',show:P=>P.mode==='spring'},
+ {id:'L',l:'줄 길이 L',min:.25,max:3,st:.05,v:1,u:'m',show:P=>P.mode==='pend'},{id:'th0',l:'처음 각도',min:4,max:15,st:1,v:10,u:'°',show:P=>P.mode==='pend'},{id:'g',l:'중력 가속도 g',min:1.6,max:20,st:.1,v:10,u:'m/s²',show:P=>P.mode==='pend'}],
+reset:(P,S)=>{S.t=0},
+frame(c,W,H,dt,P,S,C){
+ S.t+=dt;const sp=P.mode==='spring',w=sp?Math.sqrt(P.k/P.m):Math.sqrt(P.g/P.L),T=2*PI/w,t=S.t,A=sp?P.A:P.th0*D,x=A*Math.cos(w*t),v=-A*w*Math.sin(w*t),ac=-w*w*x;
+ const nar=W<560,Lr=nar?{x:0,y:0,w:W,h:H*.5}:{x:0,y:0,w:W*.45,h:H},Rr=nar?{x:0,y:H*.5,w:W,h:H*.5}:{x:W*.45,y:0,w:W*.55,h:H};
+ if(sp){const fy=Lr.y+Lr.h*.62,wx=Lr.x+16,eq=Lr.x+Lr.w*.56,pxm=Lr.w*.32/.3,bs=26+P.m*5,bx=eq+x*pxm;
+  ln(c,[[wx,fy-70],[wx,fy+bs/2+4]],C.ink,4);ln(c,[[wx,fy+bs/2+4],[Lr.x+Lr.w-8,fy+bs/2+4]],C.ink,2);
+  const pts=[[wx,fy]],n=16,sx=bx-bs/2-wx;for(let i=1;i<n;i++)pts.push([wx+sx*i/n,fy+(i%2?-10:10)]);pts.push([bx-bs/2,fy]);ln(c,pts,C.mut,2);
+  ln(c,[[eq,fy-60],[eq,fy+bs/2+4]],C.mut,1,[4,4]);tx(c,'평형점',eq,fy-68,C.mut,{a:'center',s:11});
+  [-1,1].forEach(s=>{ln(c,[[eq+s*A*pxm,fy-46],[eq+s*A*pxm,fy+bs/2+4]],C.line,1,[2,4]);tx(c,s>0?'+A':'−A',eq+s*A*pxm,fy-52,C.mut,{a:'center',s:11})});
+  c.fillStyle=C.hot;c.fillRect(bx-bs/2,fy-bs/2,bs,bs);
+  if(Math.abs(v)>.02)arw(c,bx,fy-bs/2-12,bx+v*pxm*.35,fy-bs/2-12,C.acc);if(Math.abs(x)>.005)arw(c,bx,fy+bs/2+18,bx-x*pxm*.6,fy+bs/2+18,C.hot);
+  tx(c,'파랑: 속도   주황: 복원력',Lr.x+12,Lr.y+18,C.mut,{s:12,bg:C.bg})}
+ else{const px=Lr.x+Lr.w/2,py=Lr.y+24,lp=(Lr.h-70)*Math.min(1,.35+P.L/3*.65),bx=px+lp*Math.sin(x),by=py+lp*Math.cos(x);
+  ln(c,[[px-40,py],[px+40,py]],C.ink,3);ln(c,[[px,py],[px,py+lp+14]],C.line,1,[4,4]);
+  c.setLineDash([3,5]);c.strokeStyle=C.mut;c.lineWidth=1;c.beginPath();c.arc(px,py,lp,PI/2-A,PI/2+A);c.stroke();c.setLineDash([]);
+  ln(c,[[px,py],[bx,by]],C.ink,2);dot(c,bx,by,12,C.hot);tx(c,'가장 낮은 곳: 속력 최대',px,py+lp+30,C.mut,{a:'center',s:12})}
+ const g={x:Rr.x+40,y:Rr.y+24,w:Rr.w-56,h:Rr.h-60},mid=g.y+g.h/2,win=Math.min(10,Math.max(3,T*3)),X=tau=>g.x+(tau-(t-win))/win*g.w,Yv=val=>mid-val/A*g.h*.42;
+ ln(c,[[g.x,mid],[g.x+g.w,mid]],C.mut,1);ln(c,[[g.x,g.y],[g.x,g.y+g.h]],C.ink,1.5);tx(c,sp?'변위 x':'각도 θ',g.x+4,g.y-8,C.mut,{s:12});tx(c,`시간 → (최근 ${f(win,1)}초)`,g.x+g.w,g.y+g.h+16,C.mut,{a:'right',s:12});
+ const cur=[];for(let i=0;i<=160;i++){const tau=t-win+win*i/160;cur.push([X(tau),Yv(A*Math.cos(w*tau))])}ln(c,cur,C.acc,2.5);dot(c,X(t),Yv(x),5,C.hot);
+ const tp=Math.floor(t/T)*T;if(tp-T>=t-win){const y0=g.y+6;ln(c,[[X(tp-T),y0],[X(tp),y0]],C.ink,1.5);ln(c,[[X(tp-T),y0-5],[X(tp-T),y0+5]],C.ink,1.5);ln(c,[[X(tp),y0-5],[X(tp),y0+5]],C.ink,1.5);tx(c,`주기 T = ${f(T,2)} s`,(X(tp-T)+X(tp))/2,y0+14,C.ink,{a:'center',s:12,w:700,bg:C.bg})}
+ const r=sp?[['주기 T',f(T,2)+' s'],['진동수 f',f(1/T,2)+' Hz'],['변위 x',f(x,3)+' m'],['속도 v',f(v,2)+' m/s'],['가속도 a',f(ac,2)+' m/s²'],['운동 E<sub>k</sub>',f(.5*P.m*v*v,3)+' J'],['탄성 E<sub>p</sub>',f(.5*P.k*x*x,3)+' J']]
+  :[['주기 T',f(T,2)+' s'],['진동수 f',f(1/T,2)+' Hz'],['각도 θ',f(x/D,1)+'°'],['추의 속력',f(Math.abs(v)*P.L,2)+' m/s']];
+ return{r,say:sp?'질량을 4배로 하면 주기는 2배. 진폭 A를 바꿔도 <b>주기는 그대로</b>인 것을 확인하자.':'줄 길이를 4배로 하면 주기는 2배. 단진자 주기에는 <b>추의 질량이 없다</b>.'}},
+gens:[
+ ()=>{const m=pick([.5,1,2,4]),k=pick([20,50,80,100,200]),T=2*3.14*Math.sqrt(m/k);
+  return{type:'num',q:`질량 <b>${m} kg</b>인 물체가 용수철 상수 <b>${k} N/m</b>인 용수철에 연결되어 단진동한다. 주기는? (π = 3.14)`,ans:T,unit:'s',steps:['T = 2π√(m/k)',`= 2 × 3.14 × √(${m}/${k}) = 6.28 × ${f(Math.sqrt(m/k),3)}`,`답: <b>${f(T,2)} s</b>`],sim:{mode:'spring',m,k,A:.2}}},
+ ()=>{let am,ak;do{am=pick([4,9,1/4,1]);ak=pick([1,4,1/4])}while(am===1&&ak===1||am===ak);const ans=Math.sqrt(am/ak);
+  return{type:'num',q:`용수철 진자에서 추의 질량을 ${am===1?'<b>그대로</b> 두고':`<b>${fx(am)}배</b>로 하고`}, 용수철 상수를 ${ak===1?'<b>그대로</b> 두면':`<b>${fx(ak)}배</b>로 하면`}, 주기는 처음의 몇 배인가? <small>(분수 가능)</small>`,ans,unit:'배',
+  steps:['T = 2π√(m/k) → T ∝ √(m/k)',`√(${fx(am)} / ${fx(ak)}) = √${fx(am/ak)}`,`답: <b>${fx(ans)}배</b>`]}},
+ ()=>{const [L,T]=pick([[.25,1],[1,2],[2.25,3],[4,4]]);
+  return{type:'num',q:`길이 <b>${L} m</b>인 단진자의 주기는? (g = π² m/s²으로 계산, 진폭은 작다)`,ans:T,unit:'s',steps:['T = 2π√(L/g), g = π²을 넣으면',`T = 2π√(L/π²) = 2π × √L / π = 2√L`,`= 2 × √${L} = <b>${T} s</b>`],sim:L<=3?{mode:'pend',L,g:9.9,th0:10}:null}},
+ ()=>{const [m,k]=pick([[1,100],[4,100],[1,400],[2,200],[4,400]]),A=pick([.1,.2,.05]),w=Math.sqrt(k/m),ask=pick(['v','E']);
+  if(ask==='v')return{type:'num',q:`질량 <b>${m} kg</b>, 용수철 상수 <b>${k} N/m</b>인 용수철 진자가 진폭 <b>${A} m</b>로 단진동한다. 물체의 최대 속력은?`,ans:A*w,unit:'m/s',steps:[`ω = √(k/m) = √(${k}/${m}) = ${w} rad/s`,'최대 속력은 평형점에서: v<sub>max</sub> = Aω',`= ${A} × ${w} = <b>${f(A*w,2)} m/s</b>`],sim:k<=200?{mode:'spring',m,k,A}:null};
+  return{type:'num',q:`용수철 상수 <b>${k} N/m</b>인 용수철 진자가 진폭 <b>${A} m</b>로 단진동한다. 이 진자의 역학적 에너지는?`,ans:.5*k*A*A,unit:'J',steps:['양 끝(최대 변위)에서는 속력 0 → 에너지가 모두 탄성 퍼텐셜 에너지','E = ½kA²',`= ½ × ${k} × ${A}² = <b>${f(.5*k*A*A,3)} J</b>`],sim:k<=200?{mode:'spring',m,k,A}:null}},
+ pool([
+  ['진폭이 작을 때 단진자의 주기에 영향을 주지 <b>않는</b> 것은?','추의 질량',['줄의 길이','중력 가속도','진자가 있는 행성'],['T = 2π√(L/g) — 질량 m이 없다!']],
+  ['단진동하는 물체가 평형점을 지날 때에 대한 설명으로 옳은 것은?','속력이 최대이고 가속도는 0이다',['속력이 0이고 가속도가 최대이다','속력과 가속도 모두 최대이다','속력과 가속도 모두 0이다'],['평형점: 복원력 0 → 가속도 0, 위치 에너지 최소 → 속력 최대','양 끝: 속력 0, 가속도 최대']],
+  ['용수철 진자의 진폭을 2배로 늘리면 주기는?','변하지 않는다',['2배','4배','½배'],['T = 2π√(m/k) — 진폭 A가 식에 없다','대신 최대 속력(2배)과 역학적 에너지(4배)가 커진다']],
+  ['단진동에서 복원력 F와 변위 x의 관계는?','F = −kx (변위에 비례, 방향은 반대)',['F = kx²','F는 변위와 무관하다','F = −k/x'],['평형점에서 멀어질수록 더 세게 되돌리는 힘']]])]},
+
+/* 9. 파동과 소리 */
+{id:'wave',unit:2,title:'정상파와 소리 (탄성파)',short:'파동과 소리',
+lead:'줄이나 관 속에서 파동이 반사되어 겹치면 제자리에서 진동하는 <mark>정상파</mark>가 생긴다. 악기 소리의 높이(진동수)는 여기서 정해진다.',
+concept:['파동: 진동이 매질을 따라 퍼져 나가는 것. 매질 자체는 제자리에서 진동만 한다.','<mark>횡파</mark>: 진동 ⟂ 진행 (줄, 지진파 S파) / <mark>종파</mark>: 진동 ∥ 진행 (소리, 지진파 P파). 관 속 점들이 모였다 퍼지는 게 종파!',
+ '정상파의 <b>마디</b>(진동 안 함)와 <b>배</b>(진동 최대). 이웃한 마디 사이 = <mark>λ/2</mark>.','양 끝 고정 줄 · 양쪽 열린 관: 모든 정수 배 진동 / <mark>한쪽 닫힌 관: 홀수 배만</mark>.','공명: 고유 진동수와 같은 진동수로 흔들면 진폭이 커진다 (악기, 그네).'],
+formulas:[
+ {nm:'파동의 속력',eq:'<i>v</i> = <i>fλ</i>',vs:'진동수 × 파장'},{nm:'양 끝 고정 줄 · 열린 관',eq:`<i>f<sub>n</sub></i> = ${fr('<i>nv</i>','2<i>L</i>')}`,vs:'n = 1, 2, 3, … (λ = 2L/n)'},
+ {nm:'한쪽 닫힌 관',eq:`<i>f</i> = ${fr('(2<i>n</i>−1)<i>v</i>','4<i>L</i>')}`,vs:'홀수 배만: 1, 3, 5, … (λ = 4L/(2n−1))'},{nm:'공기 중 소리의 속력',eq:'<i>v</i> ≈ 331 + 0.6<i>t</i>',vs:'t: 섭씨 온도, 15°C에서 약 340 m/s'}],
+controls:[{id:'mode',l:'진동하는 것',opts:[['str','줄 (양 끝 고정)'],['open','관 (양쪽 열림)'],['closed','관 (한쪽 닫힘)']],v:'str'},
+ {id:'n',l:'진동 모드 n (n번째)',min:1,max:6,st:1,v:2,u:''},{id:'L',l:'길이 L',min:.2,max:2,st:.05,v:1,u:'m'},{id:'v',l:'파동의 속력 v',min:100,max:400,st:10,v:340,u:'m/s'}],
+reset:(P,S)=>{S.t=0},
+buttons:[{l:'소리 듣기',on:P=>beep(waveF(P).fq)}],
+frame(c,W,H,dt,P,S,C){
+ S.t+=dt;const {m,lam,fq}=waveF(P),md=P.mode,x0=40,x1=W-40,len=x1-x0,mid=H*.47,ph=Math.cos(2*PI*.7*S.t);
+ const u=xr=>md==='str'?Math.sin(m*PI*xr):md==='open'?Math.cos(m*PI*xr):Math.sin(m*PI*xr/2);
+ const nodes=[],anti=[];if(md==='str'){for(let k=0;k<=m;k++)nodes.push(k/m);for(let k=0;k<m;k++)anti.push((k+.5)/m)}
+ else if(md==='open'){for(let k=0;k<m;k++)nodes.push((k+.5)/m);for(let k=0;k<=m;k++)anti.push(k/m)}else{for(let k=0;k<=(m-1)/2;k++){nodes.push(2*k/m);anti.push((2*k+1)/m)}}
+ if(md==='str'){const A=H*.2;ln(c,[[x0,mid-A-20],[x0,mid+A+20]],C.ink,5);ln(c,[[x1,mid-A-20],[x1,mid+A+20]],C.ink,5);
+  [1,-1].forEach(s=>ln(c,Array.from({length:121},(_,i)=>[x0+len*i/120,mid-s*A*u(i/120)]),C.mut,1,[4,5]));
+  ln(c,Array.from({length:161},(_,i)=>[x0+len*i/160,mid-A*u(i/160)*ph]),C.hot,3.5)}
+ else{const th=H*.36,top=mid-th/2,bot=mid+th/2,A=th/2-8;ln(c,[[x0,top],[x1,top]],C.ink,3);ln(c,[[x0,bot],[x1,bot]],C.ink,3);if(md==='closed')ln(c,[[x0,top],[x0,bot]],C.ink,7);
+  [1,-1].forEach(s=>ln(c,Array.from({length:121},(_,i)=>[x0+len*i/120,mid-s*A*u(i/120)]),C.mut,1.2,[4,5]));
+  const cols=Math.min(60,Math.floor(len/9)),amp=Math.min(9,len/cols*.9);for(let i=0;i<cols;i++){const xr=(i+.5)/cols,dx=amp*u(xr)*ph;for(let j=0;j<7;j++)dot(c,x0+xr*len+dx,top+10+j*(th-20)/6,2.3,C.acc,.8)}
+  tx(c,'파란 점 = 공기 분자 (좌우로 진동 → 종파) · 점선 = 진동 폭',W/2,bot+20,C.mut,{a:'center',s:12})}
+ nodes.forEach(xr=>{c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(x0+xr*len,mid,6,0,7);c.stroke()});anti.forEach(xr=>poly(c,[[x0+xr*len,mid-6],[x0+xr*len+6,mid],[x0+xr*len,mid+6],[x0+xr*len-6,mid]],C.hi));
+ tx(c,'○ 마디 (진동 없음)   ◆ 배 (진동 최대)',14,18,C.ink,{s:12,bg:C.bg});
+ tx(c,`${m}배 진동 · λ = ${f(lam,2)} m · f = ${f(fq,0)} Hz`,W-14,W<560?40:18,C.hot,{a:'right',s:13,w:700,bg:C.bg});
+ const f1=md==='closed'?P.v/(4*P.L):P.v/(2*P.L);
+ return{r:[['몇 배 진동',m+'배'],['파장 λ',f(lam,3)+' m'],['진동수 f',f(fq,1)+' Hz'],['기본 진동수 f₁',f(f1,1)+' Hz'],['마디 개수',nodes.length+'개']],
+ say:md==='closed'?'닫힌 끝은 <b>마디</b>, 열린 끝은 <b>배</b> → 관 길이에 λ/4, 3λ/4, 5λ/4…만 들어가서 <b>홀수 배</b> 진동만 생긴다.':md==='open'?'열린 관은 양 끝이 모두 <b>배</b>. 줄과 같은 식 f = nv/2L이 성립한다. "소리 듣기"로 n을 바꿔 들어 보자.':'양 끝이 고정되어 <b>마디</b>. 줄 길이에 반 파장이 n개 들어간다: L = n × λ/2.'}},
+gens:[
+ ()=>{const k=pick(['l','f','v']);if(k==='l'){const fq=pick([170,340,425,680,850,100,200]);return{type:'num',q:`공기 중 소리의 속력이 340 m/s일 때, 진동수 <b>${fq} Hz</b>인 소리의 파장은?`,ans:340/fq,unit:'m',steps:['v = fλ → λ = v / f',`= 340 / ${fq}`,`답: <b>${f(340/fq,3)} m</b>`]}}
+  if(k==='f'){const l=pick([.5,1,2,.4,.8,.25]);return{type:'num',q:`공기 중 소리의 속력이 340 m/s일 때, 파장이 <b>${l} m</b>인 소리의 진동수는?`,ans:340/l,unit:'Hz',steps:['v = fλ → f = v / λ',`= 340 / ${l}`,`답: <b>${f(340/l,1)} Hz</b>`]}}
+  const fq=pick([50,100,200,250]),l=pick([.4,.8,1.2,2]);return{type:'num',q:`진동수 <b>${fq} Hz</b>, 파장 <b>${l} m</b>인 파동의 속력은?`,ans:fq*l,unit:'m/s',steps:['v = fλ',`= ${fq} × ${l}`,`답: <b>${f(fq*l,1)} m/s</b>`]}},
+ ()=>{const L=pick([.5,1,1.5,2]),v=pick([100,200,300,400]),n=rnd(1,4),fq=n*v/(2*L);
+  return{type:'num',q:`길이 <b>${L} m</b>인 줄의 양 끝을 고정하고 진동시켰다. 줄에서 파동의 속력이 <b>${v} m/s</b>일 때, ${n===1?'<b>기본 진동</b>':`<b>${n}배 진동</b>`}의 진동수는?`,ans:fq,unit:'Hz',
+  steps:['양 끝 고정 → 양 끝이 마디 → 줄 길이에 반 파장이 n개: L = n × λ/2',`λ = 2L / n = 2 × ${L} / ${n} = ${f(2*L/n,3)} m`,`f = v / λ = ${v} / ${f(2*L/n,3)} = <b>${f(fq,1)} Hz</b>`],sim:{mode:'str',n,L,v}}},
+ ()=>{const closed=Math.random()<.6,L=pick([.25,.5,.85,1,1.7]),n=rnd(1,3),m=closed?2*n-1:n,fq=m*340/(closed?4*L:2*L),ord=['가장 낮은(기본)','두 번째로 낮은','세 번째로 낮은'][n-1];
+  return{type:'num',q:`${closed?'한쪽 끝이 막힌':'양쪽 끝이 열린'} 길이 <b>${L} m</b>인 관에서 공명이 일어날 때, <b>${ord}</b> 진동수는? (소리의 속력 340 m/s)`,ans:fq,unit:'Hz',
+  steps:closed?['닫힌 끝은 마디, 열린 끝은 배 → L = (2n−1) × λ/4 (홀수 배만)',`${ord} 진동수 → ${m}배 진동: λ = 4L / ${m} = ${f(4*L/m,3)} m`,`f = v / λ = 340 / ${f(4*L/m,3)} = <b>${f(fq,1)} Hz</b>`]
+   :['양 끝이 모두 배 → L = n × λ/2',`${ord} 진동수 → ${m}배 진동: λ = 2L / ${m} = ${f(2*L/m,3)} m`,`f = v / λ = 340 / ${f(2*L/m,3)} = <b>${f(fq,1)} Hz</b>`],sim:{mode:closed?'closed':'open',n,L,v:340}}},
+ pool([
+  ['한쪽 끝이 닫힌 관에서 생기는 정상파의 진동수에 대한 설명으로 옳은 것은?','기본 진동수의 홀수 배만 생긴다',['기본 진동수의 짝수 배만 생긴다','모든 정수 배가 생긴다','관의 길이와 무관하다'],['닫힌 끝: 마디, 열린 끝: 배 → L = λ/4, 3λ/4, 5λ/4 …']],
+  ['정상파에서 이웃한 두 마디 사이의 거리는?','반 파장 (λ/2)',['한 파장 (λ)','λ/4','2λ'],['마디 – 배 – 마디 = 반 파장']],
+  ['소리(음파)는 어떤 파동인가?','매질의 진동 방향과 진행 방향이 나란한 종파',['진동 방향과 진행 방향이 수직인 횡파','매질 없이 전파되는 전자기파','진공에서 가장 빠른 파동'],['공기 분자가 앞뒤로 진동하며 빽빽함·성김(소밀)이 전달된다','그래서 진공에서는 소리가 전달되지 않는다']],
+  ['지진파 중 S파가 지구의 외핵(액체)을 통과하지 못하는 이유는?','S파는 횡파라서 액체 속을 지나갈 수 없기 때문',['S파는 종파이기 때문','S파의 속력이 너무 빠르기 때문','외핵이 진공이기 때문'],['P파: 종파 — 고체·액체·기체 모두 통과, 더 빠르다','S파: 횡파 — 고체만 통과']],
+  ['공명 현상에 대한 설명으로 옳은 것은?','외부 진동수가 물체의 고유 진동수와 같을 때 진폭이 크게 증가한다',['진동수가 클수록 항상 진폭이 커진다','소리가 반사되어 사라지는 현상이다','두 파동이 만나 완전히 소멸하는 현상이다'],['그네를 고유 진동수에 맞춰 밀면 점점 높이 올라간다','관악기와 기타 울림통 모두 공명을 이용한다']],
+  ['기온이 올라가면 공기 중 소리의 속력은?','빨라진다',['느려진다','변하지 않는다','0이 된다'],['v ≈ 331 + 0.6t (m/s), t는 섭씨 온도']]])]}
+];
+
+/* ───────── 화면 ───────── */
+const byId=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const main=$('#main');let stats=store.get('mel-stats',{}),cur=null,view='';
+const record=(id,ok)=>{const s=stats[id]||{n:0,ok:0,st:0};s.n++;if(ok){s.ok++;s.st++}else s.st=0;stats[id]=s;store.set('mel-stats',stats);drawNav()};
+const chip=(id,l,noDot)=>{const s=stats[id],d=noDot?'':`<i class="d ${s&&s.ok>=5?'g':s&&s.n?'p':''}"></i>`;return `<a class="chip" href="#${id}"${id===view?' aria-current="page"':''}>${d}${l}</a>`};
+function drawNav(){let h='';UNITS.forEach((u,i)=>{h+=`<span class="sep">${u}</span>`+TOPICS.filter(t=>t.unit===i).map(t=>chip(t.id,t.short)).join('')});
+ $('#chips').innerHTML=h+'<span class="sep">복습</span>'+chip('cards','공식 암기 카드',1)+chip('exam','종합 모의고사',1);
+ const a=$('#chips [aria-current]');if(a){const n=$('#chips'),ra=a.getBoundingClientRect(),rn=n.getBoundingClientRect();n.scrollLeft+=ra.left-rn.left-(rn.width-ra.width)/2}}
+const fmHTML=x=>`<div class="fm"><div class="nm">${x.nm}</div><div class="eq">${x.eq}</div><div class="vs">${x.vs}</div></div>`;
+const parse=s=>{s=s.replace(/,/g,'').replace(/[−–]/g,'-').replace(/\s/g,'');if(!s)return null;const m=s.match(/^([+-]?[\d.]+)\/([\d.]+)$/);if(m)return +m[1]/+m[2];const v=Number(s);return isFinite(v)?v:null};
+
+function renderProblem(qa,sol,p,done){
+ let tries=0,over=false;
+ qa.innerHTML=`<div class="qtext">${p.q}</div>`+(p.type==='mc'?`<div class="choices">${p.choices.map((c,i)=>`<button class="btn choice" data-i="${i}">${'①②③④'[i]} ${c}</button>`).join('')}</div>`
+  :`<form class="ans"><input inputmode="decimal" autocomplete="off" placeholder="답" aria-label="답 입력"><span class="u">${p.unit||''}</span><button class="btn pri">채점</button><button type="button" class="btn" data-rv>정답 보기</button></form>`)+'<p class="fb" aria-live="polite"></p>';
+ sol.innerHTML='<p class="hint">답을 내면 단계별 풀이가 여기에 나타나요. 먼저 공식부터 떠올려 보자.</p>';
+ const fb=qa.querySelector('.fb'),say=(t,ok)=>{fb.innerHTML=t;fb.className='fb '+(ok?'ok':'no')};
+ const reveal=ok=>{over=true;sol.innerHTML=`<div class="sol"><h3>풀이</h3><ol>${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${p.type==='num'?`<p class="ansline">정답: <b>${f(p.ans,2)} ${p.unit||''}</b></p>`:''}</div>`;done&&done(ok)};
+ if(p.type==='mc')qa.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(over)return;const i=+b.dataset.i;
+  if(i===p.correct){b.classList.add('right');say(tries?'정답! (두 번째 시도)':'정답!',1);reveal(tries===0)}
+  else{b.classList.add('wrong');tries++;if(tries>=2){qa.querySelectorAll('.choice')[p.correct].classList.add('right');say('오답. 초록색이 정답이야 — 풀이를 확인하자.',0);reveal(false)}else say('아쉽다! 한 번 더 골라 보자.',0)}});
+ else{const fm=qa.querySelector('form'),inp=fm.querySelector('input');
+  fm.onsubmit=e=>{e.preventDefault();if(over)return;const v=parse(inp.value);if(v===null){say('숫자로 입력해 줘 (예: 12.5, −300, 1/4)',0);return}
+   if(Math.abs(v-p.ans)<=Math.max(Math.abs(p.ans)*.02,.011)){say(tries?'정답! (힌트 보고 맞힘)':'정답!',1);reveal(tries===0)}
+   else{tries++;if(tries===1)say('아쉽다! 힌트: '+p.steps[0],0);else{say('오답. 풀이를 보고 다음 문제에서 다시 도전!',0);reveal(false)}}};
+  fm.querySelector('[data-rv]').onclick=()=>{if(over)return;fb.textContent='';reveal(false)}}}
+
+function viewTopic(t){
+ store.set('mel-last',t.id);const P={};t.controls.forEach(c=>P[c.id]=c.v);const S={};t.reset(P,S);
+ const n=TOPICS.filter(x=>x.unit===t.unit).indexOf(t)+1;
+ main.innerHTML=`<section class="head"><small>${UNITS[t.unit]} · ${n}번째 실험</small><h1>${t.title}</h1><p class="lead">${t.lead}</p></section>
+ <div class="lab"><div><div class="fig"><canvas aria-label="${t.title} 시뮬레이션"></canvas></div><div class="ctrls" id="ctrls"></div><div class="bts" id="bts"></div><div class="reads" id="reads"></div><p class="say" id="say"></p></div>
+ <aside class="card notes"><h2>개념 정리</h2><ul>${t.concept.map(x=>`<li>${x}</li>`).join('')}</ul>${t.extra||''}<h2>꼭 외울 공식</h2>${t.formulas.map(fmHTML).join('')}</aside></div>
+ <section class="quiz card" id="quiz"></section>`;
+ const ctr=$('#ctrls'),sync=()=>t.controls.forEach(c=>{const el=ctr.querySelector(`[data-c="${c.id}"]`);el.hidden=c.show?!c.show(P):false;
+  const lb=t.label&&t.label(c.id,P);if(lb)el.querySelector('.cl').textContent=lb;if(!c.opts)el.querySelector('b').textContent=`${f(P[c.id],3)} ${c.u}`});
+ const drawCtrls=()=>{ctr.innerHTML=t.controls.map(c=>c.opts?`<div class="ctl" data-c="${c.id}"><label for="c-${c.id}"><span class="cl">${c.l}</span></label><select id="c-${c.id}">${c.opts.map(([v,l])=>`<option value="${v}"${v===P[c.id]?' selected':''}>${l}</option>`).join('')}</select></div>`
+  :`<div class="ctl" data-c="${c.id}"><label for="c-${c.id}"><span class="cl">${c.l}</span><b></b></label><input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${P[c.id]}"></div>`).join('');
+  t.controls.forEach(c=>{const el=$('#c-'+c.id);el.oninput=()=>{P[c.id]=c.opts?el.value:+el.value;sync();t.reset(P,S)}});sync()};
+ drawCtrls();
+ $('#bts').innerHTML=(t.buttons||[]).map((b,i)=>`<button class="btn" data-b="${i}">${b.l}</button>`).join('')+'<button class="btn" data-b="r">처음 값으로</button>';
+ $('#bts').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='r'){t.controls.forEach(c=>P[c.id]=c.v);drawCtrls();t.reset(P,S)}else t.buttons[+b.dataset.b].on(P,S,t)};
+ cur={t,P,S,cv:$('canvas'),reads:$('#reads'),say:$('#say'),rk:'',sk:''};
+ const box=$('#quiz');let p=null,lastQ='';
+ const next=()=>{let k=0;do{p=pick(t.gens)()}while(p.q===lastQ&&k++<8);lastQ=p.q;
+  box.innerHTML=`<div><h2>문제 풀기</h2><div id="qa"></div></div><div><div class="qbar"><button class="btn pri" id="nx">문제 바꾸기</button>${p.sim?'<button class="btn" id="ts">이 문제 실험해 보기</button>':''}</div><div class="score" id="sc"></div><div id="sol"></div></div>`;
+  const sc=()=>{const s=stats[t.id];$('#sc').textContent=s?`이 단원 기록: ${s.n}문제 중 ${s.ok}개 한 번에 정답 · 연속 정답 ${s.st}`:'아직 푼 문제가 없어요. 첫 문제부터!'};sc();
+  renderProblem($('#qa'),$('#sol'),p,ok=>{record(t.id,ok);sc()});$('#nx').onclick=next;
+  if(p.sim)$('#ts').onclick=()=>{Object.assign(P,p.sim);drawCtrls();t.reset(P,S);$('.fig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}};
+ next()}
+
+function viewCards(){
+ cur=null;const deck=TOPICS.flatMap(t=>t.formulas.map((fm,j)=>({k:t.id+j,t,fm})));let lv=store.get('mel-cards',{}),c0=null,shown=false;
+ main.innerHTML=`<section class="head"><small>복습</small><h1>공식 암기 카드</h1><p class="lead">공식 <b>이름만</b> 보고 머릿속(또는 연습장)에 먼저 써 본 다음 확인하자. "몰랐다"를 누른 카드는 더 자주 나온다.</p></section>
+ <div class="flash card" id="fc"></div><div class="prog" id="pg"></div>
+ <details class="card sheet"><summary>공식 한 장 요약 (전체 보기)</summary>${TOPICS.map(t=>`<h3>${t.title}</h3><div class="grid">${t.formulas.map(fmHTML).join('')}</div>`).join('')}</details>`;
+ const nextCard=()=>{const w=deck.map(d=>d===c0?0:Math.max(1,4-(lv[d.k]||0)*1.5)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum,i=0;while(r>w[i]){r-=w[i];i++}c0=deck[Math.min(i,deck.length-1)];shown=false;draw()};
+ const draw=()=>{$('#fc').innerHTML=`<small>${UNITS[c0.t.unit]} · ${c0.t.title}</small><div class="fq">${c0.fm.nm}</div><div class="fa"${shown?'':' hidden'}><div class="eq">${c0.fm.eq}</div><p>${c0.fm.vs}</p></div>
+  <div class="fbtn">${shown?'<button class="btn" id="no">몰랐다</button><button class="btn pri" id="yes">알았다</button>':'<button class="btn pri" id="rv">공식 확인하기 (스페이스)</button>'}</div>`;
+  const known=deck.filter(d=>(lv[d.k]||0)>=2).length;$('#pg').innerHTML=`외운 공식 ${known} / ${deck.length} <small>(두 번 연속 "알았다"면 외운 것으로 침)</small><div class="bar"><span style="width:${known/deck.length*100}%"></span></div>`;
+  if(shown){$('#no').onclick=()=>{lv[c0.k]=0;store.set('mel-cards',lv);nextCard()};$('#yes').onclick=()=>{lv[c0.k]=(lv[c0.k]||0)+1;store.set('mel-cards',lv);nextCard()};$('#yes').focus()}
+  else{$('#rv').onclick=()=>{shown=true;draw()}}};
+ viewCards.key=e=>{if(e.code==='Space'&&!shown&&!/INPUT|BUTTON|SUMMARY/.test(e.target.tagName)){e.preventDefault();shown=true;draw()}};
+ nextCard()}
+document.addEventListener('keydown',e=>{if(view==='cards'&&viewCards.key)viewCards.key(e)});
+
+function viewExam(){
+ cur=null;let qs=[],i=0,res=[];
+ const start=()=>{const ids=shuffle(TOPICS.map(t=>t.id));qs=Array.from({length:10},(_,k)=>{const t=byId[ids[k%ids.length]];return{t,p:pick(t.gens)()}});i=0;res=[];step()};
+ const step=()=>{if(i>=qs.length)return end();const {t,p}=qs[i];
+  main.innerHTML=`<section class="head"><small>종합 모의고사 · 모든 단원에서 무작위 10문제</small><h1>${i+1}번 문제 <span style="color:var(--mut);font-size:.6em">/ 10</span></h1><div class="bar"><span style="width:${i*10}%"></span></div></section>
+  <section class="quiz card"><div><span class="tag">${t.title}</span><div id="qa"></div></div><div><div class="qbar"><button class="btn pri" id="nx" disabled>${i===9?'결과 보기':'다음 문제'}</button></div><div id="sol"></div></div></section>`;
+  renderProblem($('#qa'),$('#sol'),p,ok=>{res.push({t,ok});record(t.id,ok);$('#nx').disabled=false});$('#nx').onclick=()=>{i++;step();scrollTo(0,0)}};
+ const end=()=>{const sc=res.filter(r=>r.ok).length,weak=[...new Set(res.filter(r=>!r.ok).map(r=>r.t))];
+  main.innerHTML=`<section class="head"><small>종합 모의고사 결과</small><h1>${sc} / 10</h1><p class="lead">${sc>=9?'완벽에 가깝다! 공식 암기 카드로 마무리하자.':sc>=6?'좋아, 개념이 잡혀 가고 있다. 틀린 단원만 다시 실험해 보자.':'괜찮아, 이제 시작이다. 아래 단원의 실험부터 천천히 다시 돌려 보자.'}</p></section>
+  <div class="card">${res.map((r,k)=>`<div class="rrow"><span>${k+1}. ${r.t.title}</span><b class="${r.ok?'okc':'noc'}">${r.ok?'정답':'오답'}</b></div>`).join('')}</div>
+  ${weak.length?`<h2 style="margin-top:20px">다시 실험해 볼 단원</h2><div class="weak">${weak.map(t=>`<a class="chip" href="#${t.id}">${t.title}</a>`).join('')}</div>`:''}<p><button class="btn pri" id="again">새 문제로 다시 보기</button></p>`;
+  $('#again').onclick=start};
+ start()}
+
+function route(){const h=location.hash.slice(1);view=byId[h]||h==='cards'||h==='exam'?h:store.get('mel-last','thermo1');if(!byId[view]&&view!=='cards'&&view!=='exam')view='thermo1';
+ drawNav();if(view==='cards')viewCards();else if(view==='exam')viewExam();else viewTopic(byId[view]);scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+/* 애니메이션 루프 */
+let last=0;
+function loop(ts){const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;
+ if(cur&&cur.cv.isConnected){const cv=cur.cv,dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+  if(W>0&&H>0){if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+   try{const o=cur.t.frame(c,W,H,dt,cur.P,cur.S,PAL());const key=o.r.map(x=>x[0]).join('|');
+    if(key!==cur.rk){cur.rk=key;cur.reads.innerHTML=o.r.map(x=>`<div class="rd"><span>${x[0]}</span><b></b></div>`).join('')}
+    const bs=cur.reads.querySelectorAll('b');o.r.forEach((x,i)=>{if(bs[i].textContent!==x[1])bs[i].textContent=x[1]});
+    if(o.say!==cur.sk){cur.sk=o.say;cur.say.innerHTML=o.say}}catch(e){console.error(e)}}}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
