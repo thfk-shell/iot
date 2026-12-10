@@ -4,43 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기하 기말 해설집</title>
-<meta name="claude:search" content="고등학교 기하 기말고사 대비 해설집. 학습지 문제마다 힌트, 단계별 풀이, 정답을 하나씩 열어 보고 맞음·틀림·다시 보기를 표시한다. 손가락으로 돌려 보는 공간도형 3D 그림, 단원별 공식집, 숫자가 매번 바뀌는 공간좌표·벡터 기초 연습, D-day 공부 계획표가 들어 있다. 문제집 해설지나 오답노트와 비슷하다.">
+<meta name="claude:search" content="고등학교 기하 기말고사 대비 풀이집. 학습지와 교과서 중단원·대단원 문제가 문제지처럼 놓여 있고, 문제를 누르면 개념, 조건 정리, 단계별 상세 풀이, 정답이 패널로 열린다. 공간도형은 손가락으로 돌려 보는 3D 그림, 이차곡선과 벡터는 좌표 그림이 함께 나온다. 정답표, 공식집, 숫자가 바뀌는 기초 연습, D-day 계획표, 오답노트가 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 /* VOICE everyday study aid: calm, clear, a little warm
-   IDEA a teacher's graded worksheet: blue ballpoint ink on white, red pen for answers, graph paper for drawings
-   PICTURE large rotatable 3D figure of the day's problem drawn on graph paper
+   IDEA a printed worksheet and its answer booklet: problems on white paper, blue ballpoint ink, teacher's red pen for answers
+   PICTURE the worksheet itself in two ruled columns; tapping a problem slides out the answer booklet page with a large 3D or coordinate drawing on graph paper
    COLOUR white ground, ink near-black, ballpoint cobalt band, teacher red accent
    TYPE Gothic A1 800 titles + IBM Plex Sans KR text
-   LAYOUT blue header band with D-day; laptop: plan list left, 3D figure right; phone: title, figure, plan */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#161a22,#e7eaf3);--mut:light-dark(#596173,#9aa3b6);--blue:light-dark(#2340d8,#8197ff);--band:light-dark(#2340d8,#16205a);--red:light-dark(#d92b33,#ff6f74);--paper:light-dark(#f3f5fd,#151a2c);--line:light-dark(#dce1f0,#2a3150);--grid:light-dark(#e9edf9,#1b2238);--ok:light-dark(#1a7f4b,#5fd39a)}
+   LAYOUT blue header with D-day and tabs; sheet in two columns on laptop, one on phone; solution panel is a right drawer on laptop, full screen on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1120);--ink:light-dark(#161a22,#e7eaf3);--mut:light-dark(#596173,#9aa3b6);--blue:light-dark(#2340d8,#8197ff);--band:light-dark(#2340d8,#16205a);--red:light-dark(#d92b33,#ff6f74);--paper:light-dark(#f3f5fd,#151a2c);--line:light-dark(#dce1f0,#2a3150);--grid:light-dark(#e9edf9,#1b2238);--ok:light-dark(#1a7f4b,#5fd39a);--star:#e0a100;--fs:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
 h1,h2,h3{font-family:"Gothic A1","IBM Plex Sans KR",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:10px}
+h3{font-size:20px}
 a{color:var(--blue)}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
 header{background:var(--band);color:#fff}
-.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-block:28px 18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;padding-block:26px 16px}
 .top h1{font-size:clamp(30px,5vw,46px)}
 .top p{margin:6px 0 0;opacity:.85}
 .dday{text-align:right}
 .dday b{display:block;font:800 clamp(44px,8vw,72px)/1 "Gothic A1",sans-serif;letter-spacing:-.03em}
 .dday span{opacity:.85;white-space:nowrap}
-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
-nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 15px;border-radius:10px 10px 0 0;font-weight:600;opacity:.82}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
-main{padding-block:28px 64px}
+main{padding-block:26px 72px}
 .view{display:none}.view.on{display:block}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2 .figcol{order:-1}}
-h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
-h3{font-size:20px}
 .muted{color:var(--mut)}
+.note{font-size:14px;color:var(--mut)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+button,.chip{font:600 15px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover,.chip:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on,.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.primary:hover{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2 .figcol{order:-1}}
+/* today */
 .today{border-left:6px solid var(--red)}
 .tasks{list-style:none;margin:10px 0 0;padding:0}
 .tasks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
@@ -48,64 +58,117 @@ h3{font-size:20px}
 .tasks input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
 .tasks label{flex:1}
 .tasks .done{text-decoration:line-through;color:var(--mut)}
-.days{display:grid;gap:10px;margin-top:20px}
+.days{display:grid;gap:4px;margin-top:16px}
 .day{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .day b{font-size:18px;white-space:nowrap}
 .day.past{opacity:.55}
 .day.now b{color:var(--red)}
-.fig{position:relative;height:clamp(300px,46vw,440px);border-radius:14px;border:1px solid var(--line);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
-.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.fig svg text{font:700 15px "IBM Plex Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.figbar small{color:var(--mut);margin-left:auto}
-button,.chip{font:600 15px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover,.chip:hover{border-color:var(--blue)}
-button:focus-visible,.chip:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-button.on,.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.chip[disabled]{opacity:.45;cursor:not-allowed}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.prog{display:grid;gap:10px;margin-top:12px}
-.prow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.resume{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.prog{display:grid;gap:8px;margin-top:12px}
+.prow{display:grid;grid-template-columns:10em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px;color:inherit;text-decoration:none}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
 .bar i{display:block;height:100%}
 .prow span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.prob{border-top:2px solid var(--ink);padding:22px 0 26px}
-.ph{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
-.ph h3{font-size:22px}
-.lv{color:var(--red);letter-spacing:2px;white-space:nowrap}
+/* figures */
+.fig{position:relative;height:clamp(280px,44vw,420px);border-radius:14px;border:1px solid var(--line);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
+.fig.sm{height:230px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.rot svg{touch-action:none;cursor:grab}
+.fig svg text{font:700 15px "IBM Plex Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .hint3d{position:absolute;right:8px;bottom:6px;font-size:13px;color:var(--mut);background:var(--bg);padding:0 6px;border-radius:6px;pointer-events:none}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.figbar small{color:var(--mut);margin-left:auto}
+/* set tabs + sheet */
+.sets{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
+.sets button{flex:none;display:grid;text-align:left;line-height:1.25;padding:8px 14px;scroll-snap-align:start}
+.sets button small{font-weight:400;font-size:13px;opacity:.85}
+.sethead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin:14px 0 6px}
+.search{display:flex;gap:8px;align-items:center}
+.search input{font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(260px,60vw)}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;border-top:3px solid var(--ink);background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+@media(max-width:860px){.sheet{grid-template-columns:minmax(0,1fr);background:none}}
+.pc{padding:20px 0 22px;border-bottom:1px solid var(--line);cursor:pointer;font-size:calc(16px*var(--fs))}
+.pc:hover .open{border-color:var(--red)}
+.pch{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+.no{font:800 22px "Gothic A1",sans-serif}
+.src{font-size:13px;color:var(--mut)}
+.lv{color:var(--red);letter-spacing:2px;white-space:nowrap;font-size:14px}
+.st{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st.o{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.st.x{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.st.s{background:color-mix(in srgb,var(--star) 20%,transparent);color:light-dark(#8a6200,#ffd25e)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-.q{margin:12px 0;max-width:72ch}
-.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;max-width:72ch}
-.choices{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 14px}
-.pbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:start}
-@media(max-width:860px){.pbody{grid-template-columns:minmax(0,1fr)}}
-.pbody .fig{height:clamp(280px,40vw,360px)}
-details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
-summary{cursor:pointer;padding:10px 14px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
-details[open] summary{border-bottom:1px solid var(--line)}
-details>div{padding:10px 16px 14px}
-details ol{margin:0;padding-left:1.3em}
-details li{margin:6px 0}
-.ans summary{color:var(--red)}
-.ans .big{font:800 24px "Gothic A1",sans-serif;color:var(--red)}
-.vary summary{color:var(--blue)}
-.marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.q p{margin:0 0 8px}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.choices{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 12px}
+.choices span{white-space:nowrap}
+.pc .fig{margin:8px 0 12px}
+.open{width:100%;display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);font-size:16px;margin-top:6px}
+.open b{color:var(--red)}
+/* solution panel */
+#sp{position:fixed;inset:0;z-index:50;display:none}
+#sp.on{display:block}
+#sp .bk{position:absolute;inset:0;background:rgba(10,14,30,.45)}
+#sp .in{position:absolute;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:no-preference){#sp.on .in{animation:slide .22s ease-out}@keyframes slide{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}}
+.sptop{display:flex;gap:8px;align-items:center;padding:10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--band);color:#fff}
+.sptop button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.sptop button:disabled{opacity:.35;cursor:default}
+.sptop b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spbody{overflow-y:auto;padding:18px 22px 60px;flex:1;font-size:calc(16px*var(--fs));overscroll-behavior:contain}
+@media(max-width:600px){.spbody{padding:14px 16px 60px}.sptop .lbl{display:none}}
+.sec{margin:18px 0}
+.sec>h4{font:800 17px "Gothic A1",sans-serif;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.sec>h4 i{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:1px 8px}
+.concept{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.concept li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.concept b{display:block}
+.concept .pg{float:right;margin-left:8px}
+.pg{font-size:13px;color:var(--mut);white-space:nowrap}
+.given{margin:0;padding-left:1.2em}
+.given li{margin:3px 0}
+.find{margin-top:8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--red) 8%,transparent);border-left:4px solid var(--red)}
+details.hint{border:1px solid var(--line);border-radius:10px;margin:6px 0}
+details.hint summary{cursor:pointer;padding:10px 14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.hint>div{padding:0 14px 12px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:14px 0 14px 2.6em;border-top:1px solid var(--line)}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:14px;width:1.8em;height:1.8em;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.steps>li>b{display:block;margin-bottom:4px;font-size:1.04em}
+.steps p{margin:6px 0}
+.why{display:block;margin-top:6px;font-size:.93em;color:var(--mut);border-left:3px solid var(--blue);padding-left:10px}
+.mathblock{overflow-x:auto;padding:4px 0}
+.ansbox{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;border:2px solid var(--red);border-radius:12px;padding:12px 16px}
+.ansbox b{font:800 26px "Gothic A1",sans-serif;color:var(--red)}
+.trap{background:color-mix(in srgb,var(--star) 14%,transparent);border-radius:10px;padding:10px 14px}
+.vary{background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:10px;padding:10px 14px}
+.marks{display:flex;flex-wrap:wrap;gap:8px}
 .marks button[data-m=o].on{background:var(--ok);border-color:var(--ok)}
 .marks button[data-m=x].on{background:var(--red);border-color:var(--red)}
-.marks button[data-m=s].on{background:#e0a100;border-color:#e0a100;color:#111}
-.hidden{display:none!important}
+.marks button[data-m=s].on{background:var(--star);border-color:var(--star);color:#111}
+.spfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
+.fsz{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+.fsz button{min-height:36px;padding:4px 10px}
+/* answer key */
+.keyset{margin:22px 0}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.kc{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:inherit;text-decoration:none;min-height:44px}
+.kc b{font-weight:700}
+.kc span{color:var(--red);font-weight:700;white-space:nowrap}
+.kc.o{border-color:var(--ok)}.kc.x{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}.kc.s{border-color:var(--star)}
+.kblur .kc span{filter:blur(6px)}
+/* formula */
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .fgrid .card h3{margin-bottom:6px}
 .fgrid .card h4{margin:14px 0 4px;font-size:16px}
 .fgrid ul{margin:0;padding-left:1.1em}
 .fgrid li{margin:4px 0}
-.pg{font-size:13px;color:var(--mut);white-space:nowrap}
-.steps{counter-reset:s;list-style:none;padding:0;margin:0}
-.steps li{counter-increment:s;padding:8px 0 8px 2.4em;position:relative;border-top:1px solid var(--line)}
-.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:1.7em;height:1.7em;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+#v-formula .steps>li{padding:8px 0 8px 2.4em}
+#v-formula .steps>li::before{top:8px}
+/* drill */
 .drill{max-width:760px}
 .dq{font-size:19px;margin:14px 0}
 .inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -114,328 +177,63 @@ details li{margin:6px 0}
 .fb{margin-top:12px;font-weight:700;min-height:1.6em}
 .fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
 .stat{font-variant-numeric:tabular-nums;color:var(--mut)}
-.note{font-size:14px;color:var(--mut)}
+details.dsol{border:1px solid var(--line);border-radius:10px;margin-top:10px}
+details.dsol summary{padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700}
+details.dsol>div{padding:0 14px 12px}
 .katex{font-size:1.04em}
-@media(max-width:600px){.dday{text-align:left}nav a{padding:12px 11px}}
-@media(prefers-reduced-motion:no-preference){.prob:target{animation:hl 1.6s ease-out}@keyframes hl{from{background:color-mix(in srgb,var(--red) 12%,transparent)}to{background:transparent}}}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.empty{padding:28px;text-align:center}
+@media(max-width:600px){.dday{text-align:left}nav a{padding:12px 11px}.prow{grid-template-columns:8.5em minmax(0,1fr) 3.4em}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap top">
-  <div><h1>기하 기말 해설집</h1><p>학습지 (1)~(7) · 교과서 p.10~179 · 천재(전인태)</p></div>
-  <div class="dday"><b id="dd">D-6</b><span id="ddl">12월 14일 (월) 기말 수행평가</span></div>
+  <div><h1>기하 기말 해설집</h1><p>학습지 (1)~(7) · 교과서 중단원·대단원 · 천재(전인태)</p></div>
+  <div class="dday"><b id="dd">D-4</b><span>12월 14일 (월) 기말 수행평가</span></div>
  </div>
  <div class="wrap"><nav id="nav">
-  <a href="#today" data-v="today">오늘</a><a href="#sol" data-v="sol">학습지 해설</a><a href="#formula" data-v="formula">공식집</a><a href="#drill" data-v="drill">기초 연습</a><a href="#wrong" data-v="wrong">오답노트</a>
+  <a href="#today" data-v="today">오늘</a><a href="#probs" data-v="probs">문제·해설</a><a href="#key" data-v="key">정답표</a><a href="#formula" data-v="formula">공식집</a><a href="#drill" data-v="drill">기초 연습</a><a href="#wrong" data-v="wrong">오답노트</a>
  </nav></div>
 </header>
 <main class="wrap">
 
-<!-- ================= 오늘 ================= -->
 <section class="view" id="v-today">
  <div class="grid2">
   <div>
    <div class="card today" id="todayCard"></div>
-   <h3 style="margin-top:26px">진도</h3>
+   <div class="resume" id="resume"></div>
+   <h3 style="margin-top:24px">진도</h3>
    <div class="prog" id="prog"></div>
-   <div class="legend"><span><i style="background:var(--ok)"></i>맞음</span><span><i style="background:var(--red)"></i>틀림</span><span><i style="background:#e0a100"></i>다시 보기</span></div>
+   <div class="legend"><span><i style="background:var(--ok)"></i>맞음</span><span><i style="background:var(--red)"></i>틀림</span><span><i style="background:var(--star)"></i>다시 보기</span></div>
   </div>
   <div class="figcol">
-   <div class="fig" id="heroFig"></div>
+   <div class="fig rot" id="heroFig"></div>
    <div class="figbar"><button type="button" id="heroAux">보조선 보기</button><button type="button" id="heroReset">처음 각도</button><small id="heroCap"></small></div>
   </div>
  </div>
- <h2 style="margin-top:36px">6일 계획</h2>
- <p class="muted">약한 공간도형을 앞에 두고, 마지막 날 한 번 더 봐. ★는 꼭, ☆는 여유 있을 때.</p>
+ <h2 style="margin-top:36px">계획</h2>
+ <p class="muted">★는 꼭, ☆는 여유 있을 때. 체크하면 이 기기에 저장돼.</p>
  <div class="days" id="days"></div>
 </section>
 
-<!-- ================= 학습지 해설 ================= -->
-<section class="view" id="v-sol">
- <h2>학습지 해설</h2>
- <p class="muted" style="max-width:70ch">먼저 혼자 풀고, 막히면 힌트 1 → 힌트 2 → 풀이 순서로 하나씩 열어. 다 보고 나면 아래에서 맞음/틀림/다시 보기를 눌러둬 (이 기기 브라우저에 저장돼).</p>
- <div class="chips" id="wsChips"></div>
- <div class="chips" id="tagChips"></div>
- <div id="probs">
-
- <!-- (4)-1 -->
- <article class="prob" id="p4-1" data-ws="4" data-tags="두 직선이 이루는 각,좌표 잡기,수직인 두 평면" data-fig="f41">
-  <div class="ph"><h3>(4) 공간도형 · 문제 1</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">좌표공간에서 평면 \(\alpha\) 위에 \(\overline{AB}=5\)인 두 점 A, B와 직선 AB를 포함하고 평면 \(\alpha\)와 수직인 평면 위에 선분 AB를 지름으로 하는 원 \(O\)가 있다. 평면 \(\alpha\) 위의 점 C와 원 \(O\) 위의 점 D에 대하여 삼각형 ABC는 정삼각형이고, \(\overline{BD}=\sqrt5\)일 때, 직선 AC와 직선 BD가 이루는 각의 크기를 \(\theta\)라 하자. \(\cos\theta\)의 값은?</p>
-   <div class="choices"><span>① \(\frac{\sqrt5}{10}\)</span><span>② \(\frac{\sqrt6}{10}\)</span><span>③ \(\frac{\sqrt7}{10}\)</span><span>④ \(\frac{\sqrt2}{5}\)</span><span>⑤ \(\frac{3}{10}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>AB가 원의 지름이야. 지름에 대한 원주각은? → \(\angle ADB=90^\circ\). 그러면 AD의 길이가 나와.</div></details>
-  <details><summary>힌트 2</summary><div>좌표를 잡자. A(0,0,0), B(5,0,0), 평면 \(\alpha\)는 \(xy\)평면, 원이 있는 평면은 \(xz\)평면. 그러면 D\((x,0,z)\)로 놓을 수 있어.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>\(\angle ADB=90^\circ\)이므로 \(\overline{AD}=\sqrt{5^2-(\sqrt5)^2}=2\sqrt5\)</li>
-   <li>D\((x,0,z)\): \((x-5)^2+z^2=5,\ x^2+z^2=20\). 두 식을 빼면 \(10x-25=15\) → \(x=4,\ z=2\). D(4, 0, 2)</li>
-   <li>C\(\left(\frac52,-\frac{5\sqrt3}{2},0\right)\). 방향벡터 \(\vec{AC}=\left(\frac52,-\frac{5\sqrt3}{2},0\right)\), \(\vec{BD}=(-1,0,2)\)</li>
-   <li>\(\cos\theta=\dfrac{|\vec{AC}\cdot\vec{BD}|}{|\vec{AC}||\vec{BD}|}=\dfrac{5/2}{5\cdot\sqrt5}=\dfrac{\sqrt5}{10}\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">① \(\frac{\sqrt5}{10}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>BD 길이를 바꾸거나(→ D 좌표만 다시 계산), "직선 AD와 BC가 이루는 각"처럼 다른 쌍을 물을 수 있어. 핵심 두 개: <b>지름의 원주각 = 90°</b>, <b>두 직선의 각은 방향벡터 내적의 절댓값</b>.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (4)-2 -->
- <article class="prob" id="p4-2" data-ws="4" data-tags="내접원,코사인법칙,최대·최소,좌표 잡기" data-fig="f42">
-  <div class="ph"><h3>(4) 공간도형 · 문제 2</h3><span class="lv">●●●</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">\(\overline{BC}=\overline{BD}=6,\ \overline{CD}=4\)인 삼각형 BCD를 밑면으로 하는 사면체 ABCD에 대하여 삼각형 BCD에 내접하는 원을 \(O\)라 하자. 점 A에서 평면 BCD에 내린 수선의 발이 원 \(O\)의 중심이고 \(\overline{AC}=2\sqrt5\)일 때, 원 \(O\) 위의 점 P에 대하여 \(\cos(\angle PAB)\)의 최댓값은 \(\frac{q}{p}\sqrt2\)이다. \(p+q\)의 값을 구하시오. (단, \(p\)와 \(q\)는 서로소인 자연수)</p>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>내접원 반지름 \(r=\dfrac{\text{넓이}}{\text{둘레의 절반}}\). 내접원 중심을 I라 하면 AI가 높이야.</div></details>
-  <details><summary>힌트 2</summary><div>P가 원 위 어디에 있든 \(\overline{AP}=\sqrt{r^2+\overline{AI}^2}\)로 <b>일정</b>해. 그러면 코사인법칙에서 \(\cos\angle PAB\)를 크게 하려면 \(\overline{PB}\)가 어때야 할까?</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>BCD의 높이 \(\sqrt{36-4}=4\sqrt2\), 넓이 \(8\sqrt2\), 둘레의 절반 8 → \(r=\sqrt2\)</li>
-   <li>CD의 중점을 N이라 하면 \(\overline{NI}=\sqrt2\), \(\overline{CI}=\sqrt{4+2}=\sqrt6\) → \(\overline{AI}=\sqrt{20-6}=\sqrt{14}\)</li>
-   <li>\(\overline{AP}=\sqrt{2+14}=4\) (항상), \(\overline{BI}=4\sqrt2-\sqrt2=3\sqrt2\) → \(\overline{AB}=\sqrt{18+14}=4\sqrt2\)</li>
-   <li>코사인법칙: \(\cos\angle PAB=\dfrac{16+32-\overline{PB}^2}{2\cdot4\cdot4\sqrt2}\) → \(\overline{PB}\)가 <b>최소</b>일 때 최대</li>
-   <li>\(\overline{PB}\)의 최솟값 \(=\overline{BI}-r=2\sqrt2\) → \(\cos=\dfrac{48-8}{32\sqrt2}=\dfrac{5\sqrt2}{8}\)</li>
-   <li>\(p=8,\ q=5\) → \(p+q=13\)</li>
-  </ol><p class="note">다른 방법: N을 원점으로 C(−2,0,0), D(2,0,0), B(0,4√2,0), A(0,√2,√14)로 잡고 P(√2cos t, √2+√2sin t, 0)라 하면 \(\vec{AP}\cdot\vec{AB}=6\sin t+14\)의 최댓값 20.</p></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">13</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div><b>최솟값</b>을 물을 수 있어: \(\overline{PB}\) 최대 \(=\overline{BI}+r=4\sqrt2\) → \(\cos=\frac{48-32}{32\sqrt2}=\frac{\sqrt2}{4}\). 직접 확인해 봐! 변 길이를 바꿔도 순서(내접원 반지름 → 높이 → AP 일정 → PB 최소·최대)는 같아.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (4)-3 -->
- <article class="prob" id="p4-3" data-ws="4" data-tags="삼수선 정리,이면각,무게중심" data-fig="f43">
-  <div class="ph"><h3>(4) 공간도형 · 문제 3</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">좌표공간에 직선 \(l\)을 포함하는 두 평면 \(\alpha,\beta\)가 있다. 평면 \(\alpha\) 위의 점 A와 평면 \(\beta\) 위의 점 B, 직선 \(l\) 위의 두 점 C, D가 다음 조건을 만족시킨다.</p>
-   <div class="box">(가) 삼각형 ACD는 한 변의 길이가 12인 정삼각형이다.<br>(나) 점 B에서 평면 \(\alpha\)에 내린 수선의 발은 삼각형 ACD의 무게중심이다.</div>
-   <p class="q">두 평면 \(\alpha,\beta\)가 이루는 각의 크기가 \(\frac{\pi}{4}\)일 때, 선분 AB의 길이는?</p>
-   <div class="choices"><span>① \(2\sqrt{11}\)</span><span>② \(4\sqrt3\)</span><span>③ \(2\sqrt{13}\)</span><span>④ \(2\sqrt{14}\)</span><span>⑤ \(2\sqrt{15}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>무게중심 G, CD의 중점 M. G는 중선 AM을 2:1로 나누니까 \(\overline{AG}\)는 높이의 \(\frac23\), \(\overline{GM}\)은 \(\frac13\).</div></details>
-  <details><summary>힌트 2</summary><div>\(\overline{BG}\perp\alpha\)이고 \(\overline{GM}\perp l\) → <b>삼수선 정리</b>로 \(\overline{BM}\perp l\). 그래서 \(\angle BMG\)가 두 평면이 이루는 각이야.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>정삼각형 높이 \(6\sqrt3\) → \(\overline{GM}=2\sqrt3,\ \overline{AG}=4\sqrt3\)</li>
-   <li>삼수선 정리: \(\overline{BG}\perp\alpha,\ \overline{GM}\perp\overline{CD}\Rightarrow\overline{BM}\perp\overline{CD}\) → \(\angle BMG=\frac{\pi}{4}\)</li>
-   <li>△BGM은 직각이등변 → \(\overline{BG}=\overline{GM}=2\sqrt3\)</li>
-   <li>\(\overline{BG}\perp\alpha\)이니 \(\overline{BG}\perp\overline{AG}\): \(\overline{AB}=\sqrt{48+12}=2\sqrt{15}\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">⑤ \(2\sqrt{15}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>각을 \(\frac{\pi}{3}\)으로 바꾸면 \(\overline{BG}=2\sqrt3\tan\frac{\pi}{3}=6\) → \(\overline{AB}=\sqrt{48+36}=2\sqrt{21}\). 정삼각형 한 변을 바꾸거나 "점 B에서 직선 \(l\)까지의 거리(=BM)"를 물을 수도 있어.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (4)-4 -->
- <article class="prob" id="p4-4" data-ws="4" data-tags="정사영,이면각,직선과 평면이 이루는 각" data-fig="f44">
-  <div class="ph"><h3>(4) 공간도형 · 문제 4</h3><span class="lv">●●●</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">좌표공간에서 서로 다른 두 평면 \(\alpha,\beta\)의 교선 위의 점 A에 접하고 반지름의 길이가 \(2\sqrt3\)인 원 \(C\)가 평면 \(\alpha\) 위에 있다. 원 \(C\) 위의 두 점 B, C에 대하여 삼각형 ABC가 정삼각형이고, 삼각형 ABC의 평면 \(\beta\) 위로의 정사영의 넓이가 \(3\sqrt3\)이다. 직선 AB가 평면 \(\beta\)와 이루는 각의 크기를 \(\theta\)라 할 때, \(\cos\theta\)의 값은?</p>
-   <div class="choices"><span>① \(\frac{\sqrt{15}}{9}\)</span><span>② \(\frac{\sqrt2}{3}\)</span><span>③ \(\frac{\sqrt{21}}{9}\)</span><span>④ \(\frac{2\sqrt6}{9}\)</span><span>⑤ \(\frac{\sqrt3}{3}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>반지름 \(R\)인 원에 내접하는 정삼각형의 한 변은 \(R\sqrt3=6\). 넓이 \(9\sqrt3\)과 정사영 넓이 \(3\sqrt3\)으로 두 평면이 이루는 각 \(\varphi\)의 \(\cos\varphi\)를 구해.</div></details>
-  <details><summary>힌트 2</summary><div>원이 교선에 A에서 접하니까 A에서 그은 지름(= 삼각형의 높이)이 교선과 수직이야. 점 B에서 평면 \(\beta\)까지의 거리 = (B에서 교선까지 거리) × \(\sin\varphi\).</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>한 변 6, 넓이 \(9\sqrt3\). \(\cos\varphi=\frac{3\sqrt3}{9\sqrt3}=\frac13\), \(\sin\varphi=\frac{2\sqrt2}{3}\)</li>
-   <li>A에서 BC까지 높이 \(3\sqrt3\)이 교선에 수직 → B에서 교선까지 거리 \(=3\sqrt3\)</li>
-   <li>B에서 평면 \(\beta\)까지 거리 \(=3\sqrt3\cdot\frac{2\sqrt2}{3}=2\sqrt6\)</li>
-   <li>\(\sin\theta=\frac{2\sqrt6}{6}=\frac{\sqrt6}{3}\) → \(\cos\theta=\sqrt{1-\frac69}=\frac{\sqrt3}{3}\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">⑤ \(\frac{\sqrt3}{3}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div><b>함정 주의:</b> "직선 BC가 평면 \(\beta\)와 이루는 각"을 물으면? BC는 교선과 평행 → \(\beta\)와도 평행 → 각 0, \(\cos=1\). 정사영 넓이를 바꾸면 \(\cos\varphi\)만 바뀌고 순서는 같아.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (4)-5 -->
- <article class="prob" id="p4-5" data-ws="4" data-tags="정사영,수직인 두 평면,타원의 접선" data-fig="f45">
-  <div class="ph"><h3>(4) 공간도형 · 문제 5</h3><span class="lv">●●●</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">\(\overline{AB}=2\sqrt6,\ \overline{BC}=2\sqrt{15},\ \overline{CD}=2\sqrt{10}\)인 사면체 ABCD에 대하여 선분 BC의 중점을 M이라 하자. 삼각형 AMD는 \(\angle MAD=\frac{\pi}{2}\)인 직각삼각형이고 직선 BC는 평면 AMD와 수직이다. 선분 DM 위의 두 점 F, F′을 초점으로 하고 장축의 길이가 4인 타원 \(C\)가 삼각형 BCD의 각 변에 모두 접할 때, 선분 FF′의 평면 ABC 위로의 정사영의 길이는?</p>
-   <div class="choices"><span>① \(\frac65\)</span><span>② \(\frac75\)</span><span>③ \(\frac85\)</span><span>④ \(\frac95\)</span><span>⑤ 2</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>BC ⊥ 평면 AMD → BC ⊥ AM, BC ⊥ DM. 그래서 AB = AC, DB = DC. 피타고라스로 AM, DM, AD를 먼저 구해.</div></details>
-  <details><summary>힌트 2</summary><div>타원은 DM에 대칭이고 BC에 접하니까 <b>M이 꼭짓점</b>. 장축 4 → 중심은 M에서 2만큼. 남은 건 BD에 접하는 조건으로 단축을 구하는 것.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>\(\overline{BM}=\sqrt{15}\) → \(\overline{AM}=\sqrt{24-15}=3,\ \overline{DM}=\sqrt{40-15}=5,\ \overline{AD}=\sqrt{25-9}=4\)</li>
-   <li>평면 BCD에서 M을 원점, MD를 \(x\)축으로: D(5,0), B(0,√15). 타원 중심 (2,0), \(a=2\): \(\frac{(x-2)^2}{4}+\frac{y^2}{b^2}=1\)</li>
-   <li>직선 BD: \(\sqrt{15}x+5y=5\sqrt{15}\). 중심을 원점으로 옮기면(\(X=x-2\)) \(\sqrt{15}X+5y=3\sqrt{15}\)</li>
-   <li>접할 조건 \(a^2p^2+b^2q^2=r^2\): \(4\cdot15+25b^2=135\) → \(b^2=3\) <span class="note">(기울기 \(m\) 접선 \(y=mx\pm\sqrt{a^2m^2+b^2}\)로 해도 같아)</span></li>
-   <li>\(c^2=4-3=1\) → \(\overline{FF'}=2\)</li>
-   <li>평면 ABC는 BC를 포함 → 평면 AMD와 수직. DM 위의 선분을 평면 ABC에 정사영하면 직선 AM 위로 떨어지고, 각은 \(\angle DMA\): \(\cos=\frac{3}{5}\)</li>
-   <li>정사영 길이 \(=2\times\frac35=\frac65\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">① \(\frac65\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>장축 길이를 바꾸거나 "평면 ABD 위로의 정사영"으로 바꿀 수 있어. 공간도형 + 이차곡선 융합이라 시험에 나오면 마지막 문제급. <b>BC ⊥ 평면 → 그 평면과 수직인 평면 찾기</b>가 열쇠.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-1 -->
- <article class="prob" id="p5-1" data-ws="5" data-tags="대칭이동,수선의 발,두 점 사이의 거리">
-  <div class="ph"><h3>(5) 공간좌표 · 문제 1</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">좌표공간의 점 A(3, \(a\), 1)에서 \(x\)축에 내린 수선의 발을 B, 점 A를 \(yz\)평면에 대하여 대칭이동한 점을 C라 하자. \(\overline{AB}=\overline{AC}\)일 때, 양수 \(a\)의 값은?</p>
-  <div class="choices"><span>① \(\sqrt{31}\)</span><span>② \(\sqrt{33}\)</span><span>③ \(\sqrt{35}\)</span><span>④ \(\sqrt{37}\)</span><span>⑤ \(\sqrt{39}\)</span></div>
-  <details><summary>힌트</summary><div>\(x\)축 위의 수선의 발 → \(y,z\)가 0. \(yz\)평면 대칭 → \(x\)만 부호가 바뀌어.</div></details>
-  <details><summary>풀이</summary><div><ol><li>B(3, 0, 0), C(−3, \(a\), 1)</li><li>\(\overline{AB}=\sqrt{a^2+1},\ \overline{AC}=6\)</li><li>\(a^2+1=36\) → \(a=\sqrt{35}\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">③ \(\sqrt{35}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>"\(xy\)평면에 내린 수선의 발", "\(zx\)평면 대칭", "원점 대칭"으로 바꾸기 딱 좋은 문제야. <a href="#drill">기초 연습</a>의 대칭이동을 10번 돌리면 끝.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-2 -->
- <article class="prob" id="p5-2" data-ws="5" data-tags="수선의 발,직각삼각형">
-  <div class="ph"><h3>(5) 공간좌표 · 문제 2</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">좌표공간의 점 A(3, \(a\), 5)에 대하여 점 A에서 \(x\)축에 내린 수선의 발을 B, 점 A에서 \(xy\)평면에 내린 수선의 발을 C라 하자. 세 점 A, B, C가 \(\cos(\angle AOB)=\frac{\sqrt2}{2}\cos(\angle COB)\)를 만족시킬 때, 양수 \(a\)의 값은? (단, O는 원점)</p>
-  <div class="choices"><span>① 4</span><span>② \(\sqrt{19}\)</span><span>③ \(\sqrt{22}\)</span><span>④ 5</span><span>⑤ \(2\sqrt7\)</span></div>
-  <details><summary>힌트</summary><div>B는 \(x\)축 위 수선의 발이니 \(\angle OBA=\angle OBC=90^\circ\). 직각삼각형에서 \(\cos=\frac{\overline{OB}}{\text{빗변}}\).</div></details>
-  <details><summary>풀이</summary><div><ol><li>B(3,0,0), C(3,\(a\),0). \(\overline{OB}=3,\ \overline{OA}=\sqrt{34+a^2},\ \overline{OC}=\sqrt{9+a^2}\)</li><li>\(\frac{3}{\sqrt{34+a^2}}=\frac{\sqrt2}{2}\cdot\frac{3}{\sqrt{9+a^2}}\). 제곱하면 \(2(9+a^2)=34+a^2\)</li><li>\(a^2=16\) → \(a=4\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">① 4</span></div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-3 -->
- <article class="prob" id="p5-3" data-ws="5" data-tags="좌표 잡기,내분점,무게중심" data-fig="f53">
-  <div class="ph"><h3>(5) 공간좌표 · 문제 3</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">\(\overline{AB}=3,\ \overline{AD}=4,\ \overline{AE}=6\)인 직육면체 ABCD-EFGH가 있다. 선분 AC를 2 : 1로 내분하는 점을 P, 삼각형 AFH의 무게중심을 Q라 할 때, 선분 PQ의 길이는?</p>
-   <div class="choices"><span>① \(\frac{11}{3}\)</span><span>② 4</span><span>③ \(\frac{13}{3}\)</span><span>④ \(\frac{14}{3}\)</span><span>⑤ 5</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트</summary><div>직육면체는 <b>무조건 좌표</b>. A를 원점으로 AB, AD, AE를 세 축 방향으로 잡아.</div></details>
-  <details><summary>풀이</summary><div><ol><li>A(0,0,0), B(3,0,0), D(0,4,0), E(0,0,−6) → C(3,4,0), F(3,0,−6), H(0,4,−6)</li><li>P \(=\frac{2C+A}{3}=\left(2,\frac83,0\right)\), Q \(=\frac{A+F+H}{3}=\left(1,\frac43,-4\right)\)</li><li>\(\overline{PQ}=\sqrt{1+\frac{16}{9}+16}=\sqrt{\frac{169}{9}}=\frac{13}{3}\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">③ \(\frac{13}{3}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>내분 비율(1 : 2), 삼각형(BDE, CFH …), 직육면체 크기를 바꾸면 끝. 좌표만 잡으면 계산 문제야.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-4 -->
- <article class="prob" id="p5-4" data-ws="5" data-tags="구의 방정식,이면각,삼수선 정리" data-fig="f54">
-  <div class="ph"><h3>(5) 공간좌표 · 문제 4</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">좌표공간에 구 \(S: x^2+y^2+(z-1)^2=25\)가 있다. 구 \(S\)가 \(z\)축과 만나는 점 중 \(z\)좌표가 양수인 점을 A라 하고, 구 \(S\)와 \(xy\)평면이 만나서 생기는 원을 \(C\)라 할 때, 원 \(C\) 위의 서로 다른 두 점 P, Q에 대하여 평면 APQ가 \(xy\)평면과 이루는 각의 크기를 \(\theta\)라 하자. 삼각형 APQ가 정삼각형일 때, \(\cos\theta\)의 값은?</p>
-   <div class="choices"><span>① \(\frac{\sqrt2}{2}\)</span><span>② \(\frac{\sqrt3}{3}\)</span><span>③ \(\frac12\)</span><span>④ \(\frac{\sqrt5}{5}\)</span><span>⑤ \(\frac{\sqrt6}{6}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>A(0,0,6). 원 \(C\)는 \(z=0\) 대입 → \(x^2+y^2=24\). A가 원의 중심 바로 위에 있으니 \(\overline{AP}=\overline{AQ}\)는 항상 같아.</div></details>
-  <details><summary>힌트 2</summary><div>PQ의 중점 N: \(\overline{ON}\perp\overline{PQ}\), \(\overline{AN}\perp\overline{PQ}\) (삼수선) → \(\angle ANO=\theta\).</div></details>
-  <details><summary>풀이</summary><div><ol><li>\(\overline{AP}^2=24+36=60\) → 정삼각형이니 \(\overline{PQ}=\sqrt{60}=2\sqrt{15}\)</li><li>\(\overline{ON}=\sqrt{24-15}=3\)</li><li>\(\tan\theta=\frac{\overline{AO}}{\overline{ON}}=\frac63=2\) → \(\cos\theta=\frac{1}{\sqrt5}=\frac{\sqrt5}{5}\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">④ \(\frac{\sqrt5}{5}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>"삼각형 APQ의 \(xy\)평면 위로의 정사영의 넓이" → 정삼각형 넓이 \(15\sqrt3\) × \(\cos\theta\). 구의 중심이나 반지름을 바꿔도 같은 흐름이야.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-5 -->
- <article class="prob" id="p5-5" data-ws="5" data-tags="벡터의 연산,좌표 잡기">
-  <div class="ph"><h3>(5) · 문제 5</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <p class="q">\(\angle C=90^\circ\)이고 \(\overline{BC}=2\overline{AC}\)인 삼각형 ABC에서 \(|3\vec{BA}-2\vec{BC}+\vec{AC}|=4\)일 때, \(|\vec{CB}-\vec{CA}+\vec{AB}|\)의 값은?</p>
-  <div class="choices"><span>① \(\sqrt{10}\)</span><span>② \(2\sqrt5\)</span><span>③ \(2\sqrt{10}\)</span><span>④ \(4\sqrt5\)</span><span>⑤ \(4\sqrt{10}\)</span></div>
-  <details><summary>힌트</summary><div>\(\vec{CB}-\vec{CA}=\vec{AB}\)! 그러니 구하는 값은 \(|2\vec{AB}|\). 길이는 좌표 C(0,0), A(0,\(a\)), B(\(-2a\),0)로.</div></details>
-  <details><summary>풀이</summary><div><ol><li>\(\vec{BA}=(2a,a),\ \vec{BC}=(2a,0),\ \vec{AC}=(0,-a)\)</li><li>\(3\vec{BA}-2\vec{BC}+\vec{AC}=(2a,2a)\), 크기 \(2\sqrt2a=4\) → \(a=\sqrt2\)</li><li>\(|2\vec{AB}|=2\sqrt{4a^2+a^2}=2\sqrt5\,a=2\sqrt{10}\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">③ \(2\sqrt{10}\)</span></div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-6 -->
- <article class="prob" id="p5-6" data-ws="5" data-tags="평면의 방정식,법선벡터">
-  <div class="ph"><h3>(5) · 문제 6</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">두 평면 \(\alpha: 2x+ay+6z+1=0,\ \beta: x-y+bz+2=0\)이 서로 평행할 때, 두 상수 \(a,b\)에 대하여 \(a+b\)의 값은?</p>
-  <details><summary>힌트</summary><div>두 평면이 평행 ⇔ 법선벡터가 평행. 법선벡터는 \(x,y,z\)의 계수야. <span class="pg">교과서 p.160~162</span></div></details>
-  <details><summary>풀이</summary><div><ol><li>\((2,a,6)=k(1,-1,b)\) → \(k=2\), \(a=-2\), \(b=3\)</li><li>상수항 1 ≠ 2×2이니 일치하지 않고 평행 ✓</li><li>\(a+b=1\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">1</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>"수직일 때"로 바꾸면 법선벡터 내적 = 0: \(2-a+6b=0\). 두 평면이 이루는 각(p.163)도 법선벡터로 구해.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (5)-7 -->
- <article class="prob" id="p5-7" data-ws="5" data-tags="방향벡터,두 직선이 이루는 각">
-  <div class="ph"><h3>(5) · 문제 7</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">좌표평면에서 두 직선 \(\frac{x-1}{3}=1-y,\ 2x+y+3=0\)이 이루는 예각의 크기를 \(\theta\)라 할 때, \(\sin\theta\)의 값은?</p>
-  <details><summary>힌트</summary><div><b>부호 함정:</b> \(1-y=\frac{y-1}{-1}\). 그래서 방향벡터는 (3, −1). <span class="pg">교과서 p.158 예제 1과 같은 유형</span></div></details>
-  <details><summary>풀이</summary><div><ol><li>\(\vec u=(3,-1)\). \(2x+y+3=0\)은 \(y=-2x-3\) → \(\vec v=(1,-2)\)</li><li>\(\cos\theta=\frac{|3+2|}{\sqrt{10}\sqrt5}=\frac{\sqrt2}{2}\) → \(\theta=45^\circ\)</li><li>\(\sin\theta=\frac{\sqrt2}{2}\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">\(\frac{\sqrt2}{2}\)</span></div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (7)-23 -->
- <article class="prob" id="p7-23" data-ws="7" data-tags="벡터의 성분">
-  <div class="ph"><h3>(7) 25학년도 수능 · 23번</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">두 벡터 \(\vec a=(4,1),\ \vec b=(-1,-1)\)에 대하여 \(\vec a+\vec b\)의 모든 성분의 합은? [2점]</p>
-  <div class="choices"><span>① 1</span><span>② 2</span><span>③ 3</span><span>④ 4</span><span>⑤ 5</span></div>
-  <details><summary>풀이</summary><div>\(\vec a+\vec b=(3,0)\) → 합 3. 너 이미 맞혔어 ✓</div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">③ 3</span></div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (7)-25 -->
- <article class="prob" id="p7-25" data-ws="7" data-tags="대칭이동,두 점 사이의 거리">
-  <div class="ph"><h3>(7) 수능 · 25번</h3><span class="lv">●○○</span><div class="tags"></div></div>
-  <p class="q">좌표공간의 점 A\(\left(3,-\frac32,-2\right)\)를 \(yz\)평면에 대하여 대칭이동한 점을 B, 점 A를 원점에 대하여 대칭이동한 점을 C라 할 때, 선분 BC의 길이는? [3점]</p>
-  <div class="choices"><span>① \(\sqrt{21}\)</span><span>② \(\sqrt{22}\)</span><span>③ \(\sqrt{23}\)</span><span>④ \(2\sqrt6\)</span><span>⑤ 5</span></div>
-  <details><summary>풀이</summary><div><ol><li>B\(\left(-3,-\frac32,-2\right)\) (\(x\)만 부호 반대), C\(\left(-3,\frac32,2\right)\) (전부 반대)</li><li>\(\overline{BC}=\sqrt{0^2+3^2+4^2}=5\)</li></ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">⑤ 5</span></div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (7)-27 -->
- <article class="prob" id="p7-27" data-ws="7" data-tags="정사영,원기둥" data-fig="f727">
-  <div class="ph"><h3>(7) 수능 · 27번</h3><span class="lv">●●○</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">지름의 길이가 5인 두 원 \(C_1, C_2\)를 두 밑면으로 하는 원기둥이 있고, 원 \(C_1\) 위의 \(\overline{AB}=5\)인 두 점 A, B와 원 \(C_2\) 위의 \(\overline{CD}=3\)인 두 점 C, D에 대하여 \(\overline{AD}=\overline{BC}\)이다. 점 D에서 원 \(C_1\)을 포함하는 평면에 내린 수선의 발을 H라 하자. 사각형 ABCD의 넓이가 삼각형 ABH의 넓이의 4배일 때, 이 원기둥의 높이는? [3점]</p>
-   <div class="choices"><span>① \(3\sqrt2\)</span><span>② \(\sqrt{19}\)</span><span>③ \(2\sqrt5\)</span><span>④ \(\sqrt{21}\)</span><span>⑤ \(\sqrt{22}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>AB = 5 = 지름. D, C를 아래 평면에 내린 점 H, C′은 원 \(C_1\) 위에 있어. AD = BC → AH = BC′ → □ABC′H는 등변사다리꼴.</div></details>
-  <details><summary>힌트 2</summary><div>□ABCD를 아래 평면에 정사영하면 □ABC′H. <b>정사영 넓이 = 넓이 × cos θ</b>.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>중심에서 길이 3인 현 HC′까지 거리 \(=\sqrt{2.5^2-1.5^2}=2\) → 사다리꼴 높이 2</li>
-   <li>□ABC′H \(=\frac{5+3}{2}\times2=8\), △ABH \(=\frac12\times5\times2=5\) → □ABCD \(=20\)</li>
-   <li>\(8=20\cos\theta\) → \(\cos\theta=\frac25\)</li>
-   <li>□ABCD의 높이(사다리꼴) \(=\sqrt{2^2+h^2}\), 넓이 \(4\sqrt{4+h^2}=20\) → \(h^2=21\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">④ \(\sqrt{21}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>CD 길이, "4배" 비율, 지름을 바꿀 수 있어. 예: 4배 → 2배면 □ABCD = 10, \(\sqrt{4+h^2}=\frac{10}{4}\) → \(h^2=\frac94\). 흐름: <b>정사영 도형 찾기 → 넓이 비 = cos</b>.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (7)-28 -->
- <article class="prob" id="p7-28" data-ws="7" data-tags="삼수선 정리,정사영,구,수직인 두 평면" data-fig="f728">
-  <div class="ph"><h3>(7) 수능 · 28번</h3><span class="lv">●●●</span><div class="tags"></div></div>
-  <div class="pbody"><div>
-   <p class="q">\(\overline{AB}=\overline{CD}=4,\ \overline{BC}=\overline{BD}=2\sqrt5\)인 사면체 ABCD가 있고, 점 A에서 직선 CD에 내린 수선의 발 H에 대하여 두 평면 ABH와 BCD는 서로 수직이고 \(\overline{AH}=4\)이다. 삼각형 ABH의 무게중심을 G라 하고, 점 G를 중심으로 하고 평면 ACD에 접하는 구를 \(S\)라 하자. \(\angle APG=\frac{\pi}{2}\)인 구 \(S\) 위의 모든 점 P가 나타내는 도형을 \(T\)라 할 때, 도형 \(T\)의 평면 ABC 위로의 정사영의 넓이는? [4점]</p>
-   <div class="choices"><span>① \(\frac{\pi}{7}\)</span><span>② \(\frac{\pi}{6}\)</span><span>③ \(\frac{\pi}{5}\)</span><span>④ \(\frac{\pi}{4}\)</span><span>⑤ \(\frac{\pi}{3}\)</span></div>
-  </div><div class="figslot"></div></div>
-  <details><summary>힌트 1</summary><div>평면 ABH ⊥ 평면 BCD, AH ⊥ CD → 삼수선으로 BH ⊥ CD. BC = BD니까 H는 CD의 중점. 그러면 △ABH의 세 변은?</div></details>
-  <details><summary>힌트 2</summary><div>△ABH는 한 변 4인 <b>정삼각형</b>! G = 무게중심 = 내심. 평면 ACD는 직선 AH를 포함하고 평면 ABH와 수직 → 구의 반지름 = G에서 AH까지 거리. \(\angle APG=90^\circ\) → P는 AG를 지름으로 하는 구 위에도 있으니 T는 원.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>A에서 평면 BCD에 내린 수선의 발 A′은 BH 위(두 평면 수직). AH ⊥ CD → 삼수선으로 A′H ⊥ CD, 즉 BH ⊥ CD. BC = BD → H는 CD 중점, \(\overline{CH}=2\), \(\overline{BH}=\sqrt{20-4}=4\)</li>
-   <li>AB = AH = BH = 4 → 정삼각형. \(\overline{AG}=\frac{4\sqrt3}{3}\)</li>
-   <li>CD ⊥ 평면 ABH → 평면 ACD ⊥ 평면 ABH (교선 AH). 반지름 \(r\) = 내접원 반지름 \(=\frac{2\sqrt3}{3}\). 즉 \(\overline{AG}=2r\)</li>
-   <li>\(\overline{GP}=r,\ \overline{AG}=2r,\ \angle APG=90^\circ\) → \(\overline{AP}=\sqrt3r\). P에서 AG까지 거리 \(=\frac{\overline{AP}\cdot\overline{GP}}{\overline{AG}}=\frac{\sqrt3}{2}r=1\) → T는 반지름 1인 원(넓이 \(\pi\)), 원의 평면 ⊥ AG</li>
-   <li>AG는 A에서 BH에 내린 수선 → 평면 BCD에 수직. 그래서 T의 평면 ∥ 평면 BCD</li>
-   <li>평면 ABC와 BCD가 이루는 각: △ABC(AB=4, AC=BC=2√5) 넓이 \(=\frac12\cdot4\cdot4=8\), 정사영 △A′BC 넓이 \(=\frac12\cdot2\cdot2=2\) → \(\cos=\frac14\)</li>
-   <li>T의 정사영 넓이 \(=\pi\times\frac14=\frac{\pi}{4}\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">④ \(\frac{\pi}{4}\)</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>이 문제는 <b>마지막 날 여유 있을 때만</b>. 그래도 "삼수선으로 수직 찾기 → 정삼각형 발견 → 두 평면 각은 넓이 비" 흐름은 다른 문제에도 그대로 쓰여. "평면 ABD 위로의 정사영"으로 바꿔도 대칭이라 답이 같아.</div></details>
-  <div class="marks"></div>
- </article>
-
- <!-- (7)-30 -->
- <article class="prob" id="p7-30" data-ws="7" data-tags="벡터의 내적,좌표 잡기,원">
-  <div class="ph"><h3>(7) 수능 · 30번</h3><span class="lv">●●●</span><div class="tags"></div></div>
-  <p class="q">좌표평면에서 길이가 \(10\sqrt2\)인 선분 AB를 지름으로 하는 원 위의 두 점 P, Q가 \((\vec{PA}+\vec{PB})\cdot(\vec{PQ}+\vec{PB})=2|\vec{PQ}|^2\)을 만족시킨다. \(|\vec{PB}|=14\)일 때, \(|\vec{PA}\cdot\vec{QB}|=\frac{q}{p}\)이다. \(p+q\)의 값을 구하시오. (단, \(|\vec{QB}|>0\)이고, \(p\)와 \(q\)는 서로소인 자연수) [4점]</p>
-  <details><summary>힌트 1</summary><div>AB가 지름 → \(\angle APB=90^\circ\). \(|\vec{PA}|=\sqrt{200-196}=2\).</div></details>
-  <details><summary>힌트 2</summary><div>P를 원점으로 좌표: P(0,0), B(14,0), A(0,2). 원은 P, A, B를 지나니까 \(x^2+y^2=14x+2y\). Q\((x,y)\)로 놓고 조건을 성분으로 바꿔.</div></details>
-  <details><summary>풀이</summary><div><ol>
-   <li>\(\vec{PA}+\vec{PB}=(14,2)\), \(\vec{PQ}+\vec{PB}=(x+14,y)\)</li>
-   <li>조건: \(14x+2y+196=2(x^2+y^2)=2(14x+2y)\) → \(7x+y=98\)</li>
-   <li>원에 대입: \(x^2+y^2=14x+2y=196\), \(x^2+(98-7x)^2=196\) → \((x-14)(25x-336)=0\)</li>
-   <li>\(x=14\)이면 Q = B라서 제외 → Q\(\left(\frac{336}{25},\frac{98}{25}\right)\)</li>
-   <li>\(\vec{QB}=\left(\frac{14}{25},-\frac{98}{25}\right)\), \(\vec{PA}\cdot\vec{QB}=-\frac{196}{25}\)</li>
-   <li>\(p=25,\ q=196\) → \(p+q=221\)</li>
-  </ol></div></details>
-  <details class="ans"><summary>정답</summary><div><span class="big">221</span></div></details>
-  <details class="vary"><summary>선생님이 바꾼다면</summary><div>\(|\vec{PB}|\) 값을 바꾸거나 오른쪽을 \(3|\vec{PQ}|^2\)로 바꿀 수 있어. 흐름은 같아: <b>지름 → 직각 → P를 원점으로 좌표 → 조건을 성분으로</b>.</div></details>
-  <div class="marks"></div>
- </article>
-
+<section class="view" id="v-probs">
+ <div class="sets" id="sets" role="tablist" aria-label="문제 세트"></div>
+ <div class="sethead">
+  <div><h2 id="setTitle"></h2><div class="muted" id="setSub"></div></div>
+  <div class="search"><input id="q" type="search" placeholder="검색 (예: 정사영, 내적)" aria-label="문제 검색"></div>
  </div>
- <p class="note" style="margin-top:20px">학습지 (1)(2)(3) 이차곡선, (6) 벡터 해설은 다음 업데이트에 추가돼.</p>
+ <p class="note" id="setNote">먼저 혼자 풀고, 문제를 누르면 해설이 열려. 해설 맨 아래에서 맞음·틀림·다시 보기를 표시해 둬.</p>
+ <div class="sheet" id="sheet"></div>
 </section>
 
-<!-- ================= 공식집 ================= -->
+<section class="view" id="v-key">
+ <h2>정답표</h2>
+ <p class="muted">채점할 때 써. 번호를 누르면 해설이 열려.</p>
+ <div class="chips"><button type="button" id="blurBtn">정답 가리기</button></div>
+ <div id="keyList"></div>
+</section>
+
 <section class="view" id="v-formula">
  <h2>공식집</h2>
  <p class="muted">시험 전날·당일 아침엔 이 탭만 봐. 쪽수는 교과서 기준.</p>
@@ -471,163 +269,220 @@ details li{margin:6px 0}
  </div>
 </section>
 
-<!-- ================= 기초 연습 ================= -->
 <section class="view" id="v-drill">
  <div class="drill">
   <h2>기초 연습</h2>
-  <p class="muted">교과서 기초 유형이야. 숫자가 매번 바뀌니까 맞을 때까지 돌려. 답에 루트는 <b>√</b> 대신 <b>r</b>로 써도 돼 (예: 2r15 = 2√15, r3/3).</p>
+  <p class="muted">교과서 기초 유형이야. 숫자가 매번 바뀌니까 맞을 때까지 돌려. 루트는 <b>√</b> 대신 <b>r</b>로 써도 돼 (예: 2r15 = 2√15, r3/3).</p>
   <div class="chips" id="dTypes"></div>
   <div class="card">
    <div class="dq" id="dq"></div>
    <form id="dform" class="inrow" autocomplete="off"></form>
    <div class="fb" id="dfb" aria-live="polite"></div>
-   <details id="dsolBox"><summary>풀이 보기</summary><div id="dsol"></div></details>
+   <details class="dsol" id="dsolBox"><summary>풀이 보기</summary><div id="dsol"></div></details>
    <div class="inrow" style="margin-top:10px"><button type="button" id="dnext">다음 문제</button><span class="stat" id="dstat"></span></div>
   </div>
  </div>
 </section>
 
-<!-- ================= 오답노트 ================= -->
 <section class="view" id="v-wrong">
  <h2>오답노트</h2>
- <p class="muted">해설 탭에서 ❌ 틀림, ⭐ 다시 보기를 누른 문제가 모여. 시험 전날엔 여기만 다시 풀어.</p>
+ <p class="muted">❌ 틀림, ⭐ 다시 보기를 누른 문제가 모여. 시험 전날엔 여기만 다시 풀어.</p>
  <div id="wlist"></div>
 </section>
 </main>
 
+<div id="sp" aria-hidden="true">
+ <div class="bk" id="spBk"></div>
+ <div class="in" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="sptop"><button type="button" id="spClose" aria-label="목록으로">← <span class="lbl">목록</span></button><b id="spTitle"></b><button type="button" id="spPrev" aria-label="이전 문제">‹ <span class="lbl">이전</span></button><button type="button" id="spNext" aria-label="다음 문제"><span class="lbl">다음</span> ›</button></div>
+  <div class="spbody" id="spBody"></div>
+ </div>
+</div>
+
+<script>
+/* ---------- core: data registry + figure helpers + figure engine ---------- */
+window.G={P:[],add(o){this.P.push(o)},R:String.raw};
+{
+const T=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+G.par=(h,k,p,y0,y1)=>T(80,t=>{const y=y0+(y1-y0)*t;return[h+(y-k)**2/(4*p),y,0]});
+G.parY=(h,k,p,x0,x1)=>T(80,t=>{const x=x0+(x1-x0)*t;return[x,k+(x-h)**2/(4*p),0]});
+G.ell=(cx,cy,a,b)=>T(96,t=>[cx+a*Math.cos(t*2*Math.PI),cy+b*Math.sin(t*2*Math.PI),0]);
+G.arc=(cx,cy,r,a0,a1)=>T(64,t=>{const a=(a0+(a1-a0)*t)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a),0]});
+G.hyp=(cx,cy,a,b,s,m)=>T(80,t=>{const u=-m+2*m*t;return[cx+s*a*Math.cosh(u),cy+b*Math.sinh(u),0]});
+G.hypV=(cx,cy,a,b,s,m)=>T(80,t=>{const u=-m+2*m*t;return[cx+a*Math.sinh(u),cy+s*b*Math.cosh(u),0]});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OFF={n:[0,-14],s:[0,22],e:[16,5],w:[-16,5],ne:[12,-10],nw:[-12,-10],se:[12,20],sw:[-12,20]};
+G.view=function(box,f,opt){
+ opt=opt||{};if(!f||!box)return null;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');box.innerHTML='';box.appendChild(svg);
+ const flat=!!f.flat;if(!flat){box.classList.add('rot');const h=document.createElement('span');h.className='hint3d';h.textContent='드래그해서 돌리기';box.appendChild(h)}
+ const Y0=f.yaw??-.55,P0=f.pit??.38;let yaw=Y0,pit=P0,aux=!!opt.aux;
+ const P=v=>typeof v==='string'?f.p[v]:v;
+ const all=[...Object.values(f.p||{})];(f.poly||[]).forEach(q=>q[0].forEach(v=>all.push(P(v))));(f.circ||[]).forEach(c=>{all.push(c.c.map(x=>x+c.r));all.push(c.c.map(x=>x-c.r))});(f.sph||[]).forEach(c=>{all.push(c.c.map(x=>x+c.r));all.push(c.c.map(x=>x-c.r))});(f.curve||[]).forEach(c=>c[0].forEach(v=>all.push(v)));
+ const bx=f.box||[0,1,2].map(i=>{const v=all.map(p=>p[i]);return[Math.min(...v),Math.max(...v)]}).flat();
+ const ctr=flat?[(bx[0]+bx[1])/2,(bx[2]+bx[3])/2,0]:[0,1,2].map(i=>{const v=all.map(p=>p[i]);return(Math.max(...v)+Math.min(...v))/2});
+ const rad=flat?0:Math.max(...all.map(p=>Math.hypot(p[0]-ctr[0],p[1]-ctr[1],p[2]-ctr[2])));
+ const fill={pl:'fill:color-mix(in srgb,var(--mut) 10%,transparent);stroke:var(--mut);stroke-opacity:.5',pl2:'fill:color-mix(in srgb,var(--blue) 9%,transparent);stroke:var(--mut);stroke-opacity:.5',fa:'fill:color-mix(in srgb,var(--blue) 16%,transparent);stroke:none',fb:'fill:color-mix(in srgb,var(--red) 14%,transparent);stroke:none'};
+ const stl={e:'stroke:var(--ink);stroke-width:2',e2:'stroke:var(--mut);stroke-width:1.6',h:'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5;opacity:.6',k:'stroke:var(--red);stroke-width:3.2',a:'stroke:var(--blue);stroke-width:2.2;stroke-dasharray:7 5',c:'stroke:var(--blue);stroke-width:2.6',ax:'stroke:var(--mut);stroke-width:1.2'};
+ function draw(){
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  let k,pr;
+  if(flat){const pad=24;k=Math.min((W-2*pad)/(bx[1]-bx[0]),(H-2*pad)/(bx[3]-bx[2]));pr=v=>{v=P(v);return[W/2+(v[0]-ctr[0])*k,H/2-(v[1]-ctr[1])*k]}}
+  else{k=Math.min(W,H)/2/(rad*.95);pr=v=>{v=P(v);const x=v[0]-ctr[0],y=v[1]-ctr[1],z=v[2]-ctr[2];const x1=x*Math.cos(yaw)-y*Math.sin(yaw),y1=x*Math.sin(yaw)+y*Math.cos(yaw);return[W/2+x1*k,H/2-(z*Math.cos(pit)+y1*Math.sin(pit))*k]}}
+  const pts=a=>a.map(v=>pr(v).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const ok=s=>s!=='a'||aux;
+  let o='';
+  if(flat){const a=pr([bx[0],bx[2]]),b=pr([bx[1],bx[3]]);o+=`<defs><clipPath id="cl${box.dataset.u}"><rect x="${a[0]}" y="${b[1]}" width="${b[0]-a[0]}" height="${a[1]-b[1]}"/></clipPath></defs><g clip-path="url(#cl${box.dataset.u})">`;
+   if(f.axes!==false){const x0=pr([bx[0],0]),x1=pr([bx[1],0]),y0=pr([0,bx[2]]),y1=pr([0,bx[3]]);o+=`<line x1="${x0[0]}" y1="${x0[1]}" x2="${x1[0]}" y2="${x1[1]}" style="${stl.ax}"/><line x1="${y0[0]}" y1="${y0[1]}" x2="${y1[0]}" y2="${y1[1]}" style="${stl.ax}"/>`}}
+  (f.sph||[]).forEach(s=>{const c=pr(s.c);o+=`<circle cx="${c[0]}" cy="${c[1]}" r="${s.r*k}" style="fill:color-mix(in srgb,var(--blue) 10%,transparent);stroke:var(--mut);stroke-width:1.4"/>`});
+  (f.poly||[]).forEach(q=>{o+=`<polygon points="${pts(q[0])}" style="${fill[q[1]]};stroke-width:1"/>`});
+  (f.circ||[]).forEach(c=>{if(!ok(c.s))return;const n=c.n||[0,0,1],u=Math.abs(n[2])>.9?[1,0,0]:[0,0,1];const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];let e1=cr(n,u);const l=Math.hypot(...e1);e1=e1.map(x=>x/l);const e2=cr(n,e1);
+   const ring=Array.from({length:73},(_,i)=>{const t=i/72*2*Math.PI;return[0,1,2].map(j=>c.c[j]+c.r*(Math.cos(t)*e1[j]+Math.sin(t)*e2[j]))});o+=`<polyline points="${pts(ring)}" fill="none" style="${stl[c.s]}"/>`});
+  (f.curve||[]).forEach(c=>{if(ok(c[1]))o+=`<polyline points="${pts(c[0])}" fill="none" style="${stl[c[1]]}"/>`});
+  (f.seg||[]).forEach(s=>{if(!ok(s[2]))return;const a=pr(s[0]),b=pr(s[1]);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="${stl[s[2]]}" stroke-linecap="round"/>`});
+  if(flat)o+='</g>';
+  const cc=pr(ctr),lp=f.lp||{};
+  Object.entries(f.p||{}).forEach(([n,v])=>{if(n.startsWith('_'))return;const p=pr(v);let d;if(lp[n])d=OFF[lp[n]];else if(flat)d=OFF.ne;else{let dx=p[0]-cc[0],dy=p[1]-cc[1];const L=Math.hypot(dx,dy)||1;d=[dx/L*16,dy/L*16+5]}
+   o+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(--ink)"/><text x="${p[0]+d[0]}" y="${p[1]+d[1]}" text-anchor="middle">${esc(n)}</text>`});
+  Object.entries(f.lab||{}).forEach(([n,v])=>{const p=pr(v);o+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="fill:var(--mut);font-style:italic">${esc(n)}</text>`});
+  svg.innerHTML=o;
+ }
+ if(!flat){let drag=null;
+  svg.addEventListener('pointerdown',e=>{e.stopPropagation();drag=[e.clientX,e.clientY,yaw,pit];svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pit=Math.max(-.2,Math.min(1.5,drag[3]+(e.clientY-drag[1])*.008));draw()});
+  const up=()=>{drag=null;svg.style.cursor='grab'};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('click',e=>e.stopPropagation());}
+ box.dataset.u=box.dataset.u||Math.random().toString(36).slice(2,8);
+ const ro=new ResizeObserver(draw);ro.observe(box);
+ return{draw,toggle(v){aux=v===undefined?!aux:v;draw();return aux},reset(){yaw=Y0;pit=P0;draw()},flat,hasAux:(f.seg||[]).some(s=>s[2]==='a')||(f.curve||[]).some(c=>c[1]==='a')||(f.circ||[]).some(c=>c.s==='a')};
+};
+G.esc=esc;
+}
+</script>
+<script src="data/ws.js"></script>
+<script src="data/tb.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
 {
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=G.esc;
+const tex=el=>{if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}};
 /* ---------- storage ---------- */
 const KEY='geo-final-v1';
-let st={marks:{},plan:{},drill:{ok:0,n:0}};
+let st={marks:{},plan:{},drill:{ok:0,n:0},last:null,fs:1,set:'ws4'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+for(const k of Object.keys(st.marks)){const m=k.match(/^p(\d)-(\d+)$/);if(m){st.marks[`ws${m[1]}-${m[2]}`]=st.marks[k];delete st.marks[k]}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.style.setProperty('--fs',st.fs);
 
-/* ---------- 3D figures ---------- */
-const S3=Math.sqrt(3),R2=Math.sqrt(2);
-const ell=(cx,a,b)=>Array.from({length:65},(_,i)=>{const t=i/64*2*Math.PI;return[cx+a*Math.cos(t),b*Math.sin(t),0]});
-const FIG={
- f41:{cap:'(4)-1 · 보조선: AD ⊥ BD (지름의 원주각)',p:{A:[0,0,0],B:[5,0,0],C:[2.5,-4.33,0],D:[4,0,2],"D'":[4,0,0]},
-  poly:[[[[-1.5,-6,0],[6.5,-6,0],[6.5,2,0],[-1.5,2,0]],'pl'],[['A','B','C'],'fa']],circ:[{c:[2.5,0,0],n:[0,1,0],r:2.5,s:'e'}],
-  seg:[['A','B','e'],['A','C','e'],['B','C','e'],['B','D','k'],['A','D','a'],['D',"D'",'a']],lab:{'α':[-1,-5.4,0]}},
- f42:{cap:'(4)-2 · P가 B에 가장 가까울 때 cos∠PAB 최대',p:{A:[0,1.414,3.742],B:[0,5.657,0],C:[-2,0,0],D:[2,0,0],I:[0,1.414,0],P:[0,2.828,0]},
-  poly:[[['B','C','D'],'fb']],circ:[{c:[0,1.414,0],n:[0,0,1],r:1.414,s:'k'}],
-  seg:[['B','C','e'],['C','D','e'],['B','D','e'],['A','B','e'],['A','C','e'],['A','D','e'],['A','I','a'],['A','P','a'],['P','B','a']]},
- f43:{cap:'(4)-3 · 삼수선: BG ⊥ α, GM ⊥ l → BM ⊥ l',p:{A:[0,-10.39,0],C:[-6,0,0],D:[6,0,0],G:[0,-3.46,0],M:[0,0,0],B:[0,-3.46,3.46]},
-  poly:[[[[-8,-12,0],[8,-12,0],[8,1.5,0],[-8,1.5,0]],'pl'],[[[-8,0,0],[8,0,0],[8,-6,6],[-8,-6,6]],'pl2'],[['A','C','D'],'fa']],
-  seg:[['A','C','e'],['A','D','e'],['C','D','e'],['A','B','k'],['B','G','a'],['G','M','a'],['B','M','a'],['A','G','a']],lab:{'α':[-7,-11,0],'β':[-7,-5,5],'l':[8.6,0,0]}},
- f44:{cap:'(4)-4 · 보조선: B에서 β에 내린 수선 BB′',p:{A:[0,0,0],B:[3,5.196,0],C:[-3,5.196,0],"B'":[3,.577,1.633],"C'":[-3,.577,1.633]},
-  poly:[[[[-5,-1,0],[5,-1,0],[5,8,0],[-5,8,0]],'pl'],[[[-5,-.333,-.943],[5,-.333,-.943],[5,2.333,6.6],[-5,2.333,6.6]],'pl2'],[['A','B','C'],'fa'],[['A',"B'","C'"],'fb']],
-  circ:[{c:[0,3.464,0],n:[0,0,1],r:3.464,s:'e'}],seg:[['A','B','k'],['B','C','e'],['A','C','e'],['B',"B'",'a'],['A',"B'",'a'],["B'","C'",'a'],['C',"C'",'a']],lab:{'α':[-4.4,7.4,0],'β':[-4.4,2.1,6]}},
- f45:{cap:'(4)-5 · FF′의 정사영은 직선 AM 위로',p:{A:[1.8,0,2.4],B:[0,3.873,0],C:[0,-3.873,0],D:[5,0,0],M:[0,0,0],F:[3,0,0],"F'":[1,0,0]},
-  poly:[[['B','C','D'],'fb']],curve:[[ell(2,2,1.732),'k']],
-  seg:[['A','B','e'],['A','C','e'],['A','D','e'],['B','C','e'],['B','D','e'],['C','D','e'],['D','M','e'],['A','M','a'],['F',[1.08,0,1.44],'a'],["F'",[.36,0,.48],'a'],[[1.08,0,1.44],[.36,0,.48],'k']]},
- f53:{cap:'(5)-3 · A를 원점으로 좌표',p:{A:[0,0,0],B:[3,0,0],C:[3,4,0],D:[0,4,0],E:[0,0,-6],F:[3,0,-6],G:[3,4,-6],H:[0,4,-6],P:[2,2.667,0],Q:[1,1.333,-4]},
-  poly:[[['A','F','H'],'fa']],seg:[['A','B','e'],['B','C','e'],['C','D','e'],['D','A','e'],['B','F','e'],['C','G','e'],['D','H','e'],['F','G','e'],['G','H','e'],['A','E','h'],['E','F','h'],['E','H','h'],['A','C','e'],['A','F','e'],['A','H','e'],['F','H','e'],['P','Q','k']]},
- f54:{cap:'(5)-4 · ∠ANO가 두 평면이 이루는 각',p:{A:[0,0,6],O:[0,0,0],N:[3,0,0],P:[3,3.873,0],Q:[3,-3.873,0]},
-  sph:[{c:[0,0,1],r:5}],poly:[[['A','P','Q'],'fa']],circ:[{c:[0,0,0],n:[0,0,1],r:4.899,s:'e'}],
-  seg:[['A','P','e'],['A','Q','e'],['P','Q','e'],['O','N','a'],['A','N','a'],['A','O','a'],[[0,0,-4.5],[0,0,7],'h']]},
- f727:{cap:'(7)-27 · □ABCD의 정사영 = □ABC′H',p:{A:[-2.5,0,0],B:[2.5,0,0],H:[-1.5,2,0],"C'":[1.5,2,0],D:[-1.5,2,4.583],C:[1.5,2,4.583]},
-  circ:[{c:[0,0,0],n:[0,0,1],r:2.5,s:'e'},{c:[0,0,4.583],n:[0,0,1],r:2.5,s:'e'}],poly:[[['A','B','C','D'],'fa'],[['A','B',"C'",'H'],'fb']],
-  seg:[[[-2.5,0,0],[-2.5,0,4.583],'h'],[[2.5,0,0],[2.5,0,4.583],'h'],['A','B','e'],['B','C','k'],['C','D','k'],['D','A','k'],['A','H','e'],['B','H','e'],['D','H','a'],['C',"C'",'a'],['H',"C'",'a'],['B',"C'",'a']]},
- f728:{cap:'(7)-28 · T(빨간 원)는 평면 BCD와 평행',p:{A:[0,2,3.464],B:[0,4,0],C:[2,0,0],D:[-2,0,0],H:[0,0,0],G:[0,2,1.155],"A'":[0,2,0]},
-  sph:[{c:[0,2,1.155],r:1.155}],circ:[{c:[0,2,1.732],n:[0,0,1],r:1,s:'k'}],
-  seg:[['A','B','e'],['A','C','e'],['A','D','e'],['B','C','e'],['B','D','e'],['C','D','e'],['A','H','e'],['B','H','h'],['A',"A'",'a']]},
- sam:{cap:'삼수선 정리',p:{P:[0,0,4],O:[0,0,0],H:[3,0,0]},poly:[[[[-3,-4,0],[6,-4,0],[6,4,0],[-3,4,0]],'pl']],
-  seg:[[[3,-4,0],[3,4,0],'e'],['P','O','k'],['O','H','a'],['P','H','a']],lab:{'α':[-2.4,-3.4,0],'l':[3,4.5,0]}}
-};
-function view3d(box,key){
- const f=FIG[key];if(!f||!box)return null;
- const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');box.innerHTML='';box.appendChild(svg);
- let yaw=-.55,pit=.38,aux=false;
- const P=v=>typeof v==='string'?f.p[v]:v;
- const all=[...Object.values(f.p)];(f.poly||[]).forEach(q=>q[0].forEach(v=>all.push(P(v))));(f.circ||[]).forEach(c=>{all.push(c.c.map(x=>x+c.r));all.push(c.c.map(x=>x-c.r))});(f.sph||[]).forEach(c=>{all.push(c.c.map(x=>x+c.r));all.push(c.c.map(x=>x-c.r))});
- const ctr=[0,1,2].map(i=>{const v=all.map(p=>p[i]);return(Math.max(...v)+Math.min(...v))/2});
- const rad=Math.max(...all.map(p=>Math.hypot(p[0]-ctr[0],p[1]-ctr[1],p[2]-ctr[2])));
- function draw(){
-  const W=box.clientWidth,H=box.clientHeight,k=Math.min(W,H)/2/(rad*.95);
-  const pr=v=>{v=P(v);const x=v[0]-ctr[0],y=v[1]-ctr[1],z=v[2]-ctr[2];const x1=x*Math.cos(yaw)-y*Math.sin(yaw),y1=x*Math.sin(yaw)+y*Math.cos(yaw);return[W/2+x1*k,H/2-(z*Math.cos(pit)+y1*Math.sin(pit))*k]};
-  const fill={pl:'fill:color-mix(in srgb,var(--mut) 10%,transparent);stroke:var(--mut);stroke-opacity:.5',pl2:'fill:color-mix(in srgb,var(--blue) 9%,transparent);stroke:var(--mut);stroke-opacity:.5',fa:'fill:color-mix(in srgb,var(--blue) 16%,transparent);stroke:none',fb:'fill:color-mix(in srgb,var(--red) 14%,transparent);stroke:none'};
-  const stl={e:'style="stroke:var(--ink);stroke-width:2"',h:'style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5;opacity:.6"',k:'style="stroke:var(--red);stroke-width:3.2"',a:'style="stroke:var(--blue);stroke-width:2.2;stroke-dasharray:7 5"'};
-  const pts=a=>a.map(v=>pr(v).map(n=>n.toFixed(1)).join(',')).join(' ');
-  let o='';
-  (f.sph||[]).forEach(s=>{const c=pr(s.c);o+=`<circle cx="${c[0]}" cy="${c[1]}" r="${s.r*k}" style="fill:color-mix(in srgb,var(--blue) 10%,transparent);stroke:var(--mut);stroke-width:1.4"/>`});
-  (f.poly||[]).forEach(q=>{o+=`<polygon points="${pts(q[0])}" style="${fill[q[1]]};stroke-width:1"/>`});
-  (f.circ||[]).forEach(c=>{const n=c.n,u=Math.abs(n[2])>.9?[1,0,0]:[0,0,1];const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];let e1=cr(n,u);const l=Math.hypot(...e1);e1=e1.map(x=>x/l);const e2=cr(n,e1);
-   const ring=Array.from({length:73},(_,i)=>{const t=i/72*2*Math.PI;return[0,1,2].map(j=>c.c[j]+c.r*(Math.cos(t)*e1[j]+Math.sin(t)*e2[j]))});o+=`<polyline points="${pts(ring)}" fill="none" ${stl[c.s]}/>`});
-  (f.curve||[]).forEach(c=>{o+=`<polyline points="${pts(c[0])}" fill="none" ${stl[c[1]]}/>`});
-  (f.seg||[]).forEach(s=>{if(s[2]==='a'&&!aux)return;const a=pr(s[0]),b=pr(s[1]);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${stl[s[2]]} stroke-linecap="round"/>`});
-  const cc=pr(ctr);
-  Object.entries(f.p).forEach(([n,v])=>{const p=pr(v);let dx=p[0]-cc[0],dy=p[1]-cc[1];const L=Math.hypot(dx,dy)||1;dx=dx/L*16;dy=dy/L*16;o+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(--ink)"/><text x="${p[0]+dx}" y="${p[1]+dy+5}" text-anchor="middle">${esc(n)}</text>`});
-  Object.entries(f.lab||{}).forEach(([n,v])=>{const p=pr(v);o+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" style="fill:var(--mut);font-style:italic">${esc(n)}</text>`});
-  svg.innerHTML=o;
- }
- let drag=null;
- svg.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pit];svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'});
- svg.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pit=Math.max(-.2,Math.min(1.45,drag[3]+(e.clientY-drag[1])*.008));draw()});
- const up=()=>{drag=null;svg.style.cursor='grab'};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
- const ro=new ResizeObserver(draw);ro.observe(box);
- return{draw,toggle(){aux=!aux;draw();return aux},reset(){yaw=-.55;pit=.38;draw()},cap:f.cap};
-}
+/* ---------- sets ---------- */
+const SETS=[
+ ['ws1','학습지 (1)','이차곡선'],['ws2','학습지 (2)','평가원·수능 이차곡선'],['ws3','학습지 (3)','이차곡선 접선'],['ws4','학습지 (4)','공간도형'],['ws5','학습지 (5)','공간좌표'],['ws6','학습지 (6)','벡터'],['ws7','학습지 (7)','25년 11월 수능'],
+ ['t21','Ⅱ-1 중단원','공간도형 p.87~89'],['t22','Ⅱ-2 중단원','공간좌표 p.105~107'],['t2d','Ⅱ 대단원','평가하기 p.111~113'],['t31','Ⅲ-1 중단원','벡터의 연산'],['t32','Ⅲ-2 중단원','성분과 내적'],['t33','Ⅲ-3 중단원','도형의 방정식 p.172~173'],['t3d','Ⅲ 대단원','평가하기 p.177~179']
+].map(([id,name,sub])=>({id,name,sub,items:G.P.filter(p=>p.set===id)})).filter(s=>s.items.length);
+const BY={};G.P.forEach(p=>BY[p.id]=p);
+const setOf=id=>SETS.find(s=>s.id===id);
+if(!setOf(st.set))st.set=SETS[0].id;
+const LV=n=>'●'.repeat(n)+'○'.repeat(3-n);
+const MK={o:'맞음',x:'틀림',s:'다시 보기'};
+const stChip=id=>{const m=st.marks[id];return m?`<span class="st ${m}">${MK[m]}</span>`:''};
 
 /* ---------- plan ---------- */
 const PLAN=[
- {d:'2026-12-08',t:'공간도형: 삼수선·정사영',fig:'f43',tasks:['교과서 p.77~87 개념 박스 + 예제 + 스스로 익히기','★ (4) 1, 3 → #p4-1','☆ (4) 4 → #p4-4','공식집 "막혔을 때 순서" 읽기 → #formula']},
- {d:'2026-12-09',t:'공간좌표',fig:'f727',tasks:['교과서 p.89~105 예제 + 스스로 익히기','★ (5) 1, 2, 3, 4 → #p5-1','★ (7) 25, 27 → #p7-27','기초 연습: 대칭이동·거리·내분점·구 각 5문제 → #drill']},
- {d:'2026-12-10',t:'벡터 ①: 연산·성분·내적',fig:'f42',tasks:['교과서 p.116~150 개념 박스 + 예제','★ (5) 5, (7) 23 → #p5-5','★ (6) 1, 3, 4, 6 (2차 업데이트에 추가)']},
- {d:'2026-12-11',t:'벡터 ②: 직선·평면·구',fig:'f54',tasks:['교과서 p.150~179 (두 직선의 각 p.158, 평면 p.160, 점과 평면 거리 p.165)','★ (5) 6, 7 → #p5-6','☆ (7) 30 → #p7-30','기초 연습: 평면 평행·수직, 두 직선의 각 → #drill']},
- {d:'2026-12-12',t:'이차곡선 빠르게',fig:'f45',tasks:['교과서 Ⅰ단원 예제 위주','★ 학습지 (1) 1~3, (2) 24·25, (3) 1·3·4 (3차 업데이트에 추가)','공식집 Ⅰ단원 → #formula']},
- {d:'2026-12-13',t:'공간도형 재복습 + 오답',fig:'f728',tasks:['오답노트 전부 다시 풀기 → #wrong','☆ (4) 2, 5 → #p4-2','☆ (7) 28 → #p7-28','공식집 한 번 정독 → #formula']},
- {d:'2026-12-14',t:'시험 날',fig:'sam',tasks:['아침에 공식집만 훑기 → #formula','잘 자고 왔으면 그걸로 충분해']}
+ {d:'2026-12-08',t:'공간도형: 삼수선·정사영',fig:'ws4-3',tasks:['교과서 p.77~87 개념 + 예제','★ 학습지 (4) 1, 3 → #p-ws4-1','☆ 학습지 (4) 4 → #p-ws4-4']},
+ {d:'2026-12-09',t:'공간좌표',fig:'ws7-27',tasks:['교과서 p.89~105 예제','★ 학습지 (5) 1~4 → #p-ws5-1','★ 학습지 (7) 25, 27 → #p-ws7-27']},
+ {d:'2026-12-10',t:'벡터 ①: 연산·성분·내적 + 공간도형 중단원',fig:'ws4-2',tasks:['교과서 p.116~150 개념 박스 + 예제','★ 학습지 (6) 1, 3, 4, 6 → #p-ws6-1','★ 학습지 (5) 5, (7) 23 → #p-ws5-5','★ Ⅱ-1 중단원 확인하기 → #set-t21']},
+ {d:'2026-12-11',t:'벡터 ②: 직선·평면·구 + 공간좌표 중단원',fig:'ws5-4',tasks:['교과서 p.150~179 (두 직선의 각 p.158, 평면 p.160, 점과 평면 거리 p.165)','★ 학습지 (5) 6, 7 → #p-ws5-6','★ Ⅱ-2 중단원, Ⅲ-3 중단원 → #set-t22','☆ 학습지 (6) 2, 5, 7 · (7) 30 → #p-ws6-2']},
+ {d:'2026-12-12',t:'이차곡선 하루 완성',fig:'ws1-4',tasks:['공식집 Ⅰ단원 먼저 → #formula','★ 학습지 (1) 1~3, (2) 24·25·27 → #set-ws1','★ 학습지 (3) 1~4 → #set-ws3','☆ 학습지 (1) 4~6, (2) 29 두 문제 → #p-ws1-4']},
+ {d:'2026-12-13',t:'대단원 평가 + 오답',fig:'ws7-28',tasks:['★ Ⅱ 대단원, Ⅲ 대단원 평가하기 → #set-t2d','★ 오답노트 전부 다시 풀기 → #wrong','☆ 학습지 (4) 2, 5 · (7) 28 → #p-ws4-5','정답표로 학습지 전체 빠르게 점검 → #key']},
+ {d:'2026-12-14',t:'시험 날',fig:'ws4-1',tasks:['아침에 공식집만 훑기 → #formula','잘 자고 왔으면 그걸로 충분해']}
 ];
-const now=new Date();const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-const exam=new Date(2026,11,14);const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-const dd=Math.round((exam-t0)/864e5);$('#dd').textContent=dd>0?'D-'+dd:dd===0?'D-day':'끝!';
-const WD='일월화수목금토';const fmt=s=>{const[y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return`${m}/${d} (${WD[x.getDay()]})`};
+const now=new Date(),ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,todayStr=ds(now);
+const dd=Math.round((new Date(2026,11,14)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);$('#dd').textContent=dd>0?'D-'+dd:dd===0?'D-day':'끝!';
+const WD='일월화수목금토',fmt=s=>{const[y,m,d]=s.split('-').map(Number);return`${m}/${d} (${WD[new Date(y,m-1,d).getDay()]})`};
 let ti=PLAN.findIndex(p=>p.d===todayStr);if(ti<0)ti=todayStr<PLAN[0].d?0:PLAN.length-1;
-const taskHTML=(p,i)=>p.tasks.map((t,j)=>{const m=t.split(' → ');const id=`t${i}-${j}`;const on=st.plan[id];return`<li><input type="checkbox" id="${id}" ${on?'checked':''}><label for="${id}" class="${on?'done':''}">${esc(m[0])}${m[1]?` <a href="${esc(m[1])}">바로가기</a>`:''}</label></li>`}).join('');
-function renderPlan(){
- const p=PLAN[ti];
+const taskHTML=(p,i)=>p.tasks.map((t,j)=>{const m=t.split(' → '),id=`t${p.d.slice(8)}-${j}`,on=st.plan[id];return`<li><input type="checkbox" id="${id}" ${on?'checked':''}><label for="${id}" class="${on?'done':''}">${esc(m[0])}${m[1]?` <a href="${esc(m[1])}">바로가기</a>`:''}</label></li>`}).join('');
+function renderPlan(){const p=PLAN[ti];
  $('#todayCard').innerHTML=`<p class="muted" style="margin:0">${fmt(p.d)} · 오늘 할 것</p><h2 style="margin:4px 0 0">${esc(p.t)}</h2><ul class="tasks">${taskHTML(p,ti)}</ul>`;
  $('#days').innerHTML=PLAN.map((q,i)=>`<div class="day ${q.d<todayStr?'past':''} ${i===ti?'now':''}"><b>${fmt(q.d)}</b><div><strong>${esc(q.t)}</strong><ul class="tasks">${taskHTML(q,i)}</ul></div></div>`).join('');
-}
+ const L=st.last&&BY[st.last];$('#resume').innerHTML=L?`<a class="chip primary" href="#p-${L.id}" style="text-decoration:none;display:inline-flex;align-items:center">이어서 보기: ${esc(setOf(L.set).name)} ${esc(L.no)}번</a>`:'';}
 document.addEventListener('change',e=>{const c=e.target;if(c.matches('.tasks input')){st.plan[c.id]=c.checked;save();renderPlan()}});
-
-/* ---------- problems ---------- */
-const probs=$$('.prob');const WS={4:'(4) 공간도형',5:'(5) 공간좌표',7:'(7) 수능'};
-probs.forEach(a=>{
- a.querySelector('.tags').innerHTML=a.dataset.tags.split(',').map(t=>`<span class="tag">${esc(t)}</span>`).join('');
- a.querySelector('.marks').innerHTML=`<button type="button" data-m="o">✅ 맞음</button><button type="button" data-m="x">❌ 틀림</button><button type="button" data-m="s">⭐ 다시 보기</button>`;
- const slot=a.querySelector('.figslot');
- if(slot&&a.dataset.fig){slot.innerHTML=`<div class="fig"></div><div class="figbar"><button type="button" class="tAux">보조선 보기</button><button type="button" class="tRes">처음 각도</button><small>드래그해서 돌려 봐</small></div>`;
-  const v=view3d(slot.querySelector('.fig'),a.dataset.fig);
-  slot.querySelector('.tAux').onclick=e=>{const on=v.toggle();e.target.classList.toggle('on',on);e.target.textContent=on?'보조선 숨기기':'보조선 보기'};
-  slot.querySelector('.tRes').onclick=()=>v.reset();}
-});
-function paintMarks(){probs.forEach(a=>{const m=st.marks[a.id];a.querySelectorAll('.marks button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))})}
-document.addEventListener('click',e=>{const b=e.target.closest('.marks button');if(!b)return;const id=b.closest('.prob').id;st.marks[id]=st.marks[id]===b.dataset.m?undefined:b.dataset.m;if(!st.marks[id])delete st.marks[id];save();paintMarks();renderProg();renderWrong()});
-let fWs='all',fTag=null;
-const allTags=[...new Set(probs.flatMap(a=>a.dataset.tags.split(',')))];
-function renderChips(){
- $('#wsChips').innerHTML=[['all','전체'],['4',WS[4]],['5',WS[5]],['7',WS[7]]].map(([k,n])=>`<button type="button" class="chip ${fWs===k?'on':''}" data-ws="${k}">${n}</button>`).join('')+['(1) 이차곡선','(2) 평가원','(3) 접선','(6) 벡터'].map(n=>`<button type="button" class="chip" disabled title="다음 업데이트">${n} · 준비 중</button>`).join('');
- $('#tagChips').innerHTML=allTags.map(t=>`<button type="button" class="chip ${fTag===t?'on':''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('');
- probs.forEach(a=>a.classList.toggle('hidden',!((fWs==='all'||a.dataset.ws===fWs)&&(!fTag||a.dataset.tags.split(',').includes(fTag)))));
-}
-$('#wsChips').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b){fWs=b.dataset.ws;renderChips()}});
-$('#tagChips').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(b){fTag=fTag===b.dataset.tag?null:b.dataset.tag;renderChips()}});
 function renderProg(){
- $('#prog').innerHTML=Object.keys(WS).map(w=>{const ps=probs.filter(a=>a.dataset.ws===w),n=ps.length;const c=m=>ps.filter(a=>st.marks[a.id]===m).length;const o=c('o'),x=c('x'),s=c('s');
-  return`<div class="prow"><span>${WS[w]}</span><div class="bar"><i style="width:${o/n*100}%;background:var(--ok)"></i><i style="width:${x/n*100}%;background:var(--red)"></i><i style="width:${s/n*100}%;background:#e0a100"></i></div><span>${o+x+s}/${n}</span></div>`}).join('')+
-  ['(1)~(3) 이차곡선','(6) 벡터'].map(n=>`<div class="prow muted"><span>${n}</span><div class="bar"></div><span>준비 중</span></div>`).join('');
+ $('#prog').innerHTML=SETS.map(s=>{const n=s.items.length,c=m=>s.items.filter(p=>st.marks[p.id]===m).length,o=c('o'),x=c('x'),v=c('s');
+  return`<a class="prow" href="#set-${s.id}"><span>${esc(s.name)}</span><div class="bar"><i style="width:${o/n*100}%;background:var(--ok)"></i><i style="width:${x/n*100}%;background:var(--red)"></i><i style="width:${v/n*100}%;background:var(--star)"></i></div><span>${o+x+v}/${n}</span></a>`}).join('');}
+
+/* ---------- problem sheet ---------- */
+const qHTML=p=>`<div class="q">${p.q}</div>${p.box?`<div class="qbox">${p.box}</div>`:''}${p.ch?`<div class="choices">${p.ch.map((c,i)=>`<span>${'①②③④⑤'[i]} ${c}</span>`).join('')}</div>`:''}`;
+let figViews=[];
+function mountFigs(root,aux){root.querySelectorAll('.fig[data-fig]').forEach(b=>{const p=BY[b.dataset.fig];const v=G.view(b,p.fig,{aux});figViews.push(v);const bar=b.nextElementSibling;if(bar&&bar.classList.contains('figbar')){const ta=bar.querySelector('.tAux'),tr=bar.querySelector('.tRes');if(ta){if(!v.hasAux)ta.remove();else{const paint=on=>{ta.classList.toggle('on',on);ta.textContent=on?'보조선 숨기기':'보조선 보기'};paint(aux);ta.onclick=e=>{e.stopPropagation();paint(v.toggle())}}}if(tr){if(v.flat)tr.remove();else tr.onclick=e=>{e.stopPropagation();v.reset()}}}})}
+const cardHTML=(p,showSrc)=>`<article class="pc" data-id="${p.id}" tabindex="0" aria-label="${esc(setOf(p.set).name)} ${esc(p.no)}번 해설 열기">
+ <div class="pch"><span class="no">${esc(p.no)}</span>${showSrc?`<span class="src">${esc(setOf(p.set).name)}</span>`:''}<span class="lv" title="난이도">${LV(p.lv)}</span>${stChip(p.id)}<span class="tags">${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</span></div>
+ ${qHTML(p)}${p.fig?`<div class="fig sm" data-fig="${p.id}"></div>`:''}
+ <button type="button" class="open">해설 보기 <b>→</b></button></article>`;
+let query='';
+function renderSets(){$('#sets').innerHTML=SETS.map(s=>{const done=s.items.filter(p=>st.marks[p.id]).length;return`<button type="button" role="tab" aria-selected="${s.id===st.set&&!query}" class="${s.id===st.set&&!query?'on':''}" data-set="${s.id}">${esc(s.name)}<small>${esc(s.sub)} · ${done}/${s.items.length}</small></button>`}).join('')}
+function renderSheet(){
+ figViews=[];renderSets();
+ let items,title,sub;
+ if(query){const q=query.toLowerCase();items=G.P.filter(p=>(p.tags.join(' ')+' '+p.q.replace(/<[^>]+>/g,'')).toLowerCase().includes(q));title=`"${query}" 검색 결과`;sub=`${items.length}문제`}
+ else{const s=setOf(st.set);items=s.items;title=s.name;sub=`${s.sub} · ${items.length}문제`}
+ $('#setTitle').textContent=title;$('#setSub').textContent=sub;
+ $('#sheet').innerHTML=items.length?items.map(p=>cardHTML(p,!!query)).join(''):'<div class="card empty">찾는 문제가 없어. 다른 말로 검색해 봐.</div>';
+ tex($('#sheet'));mountFigs($('#sheet'),false);
 }
-function renderWrong(){
- const ws=probs.filter(a=>st.marks[a.id]==='x'||st.marks[a.id]==='s');
- $('#wlist').innerHTML=ws.length?`<ul class="tasks">${ws.map(a=>`<li><span>${st.marks[a.id]==='x'?'❌':'⭐'}</span><label><a href="#${a.id}">${esc(a.querySelector('h3').textContent)}</a> <span class="muted">${esc(a.dataset.tags.replace(/,/g,' · '))}</span></label></li>`).join('')}</ul>`:'<div class="card">아직 비어 있어. 해설 탭에서 문제를 풀고 ❌나 ⭐를 눌러 봐.</div>';
+$('#sets').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;query='';$('#q').value='';st.set=b.dataset.set;save();location.hash='set-'+st.set});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();renderSheet()});
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('.figbar,a'))return;const c=e.target.closest('.pc');if(c)location.hash='p-'+c.dataset.id});
+$('#sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('pc'))location.hash='p-'+e.target.dataset.id});
+
+/* ---------- solution panel ---------- */
+let cur=null,spView=null;
+function solHTML(p){
+ const s=setOf(p.set);
+ return`<div class="fsz"><span class="note">글자</span><button type="button" data-fs="-1" aria-label="글자 작게">가−</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></div>
+ <details class="hint" ${p.fig?'':'open'}><summary>문제 다시 보기</summary><div>${qHTML(p)}</div></details>
+ ${p.fig?`<div class="sec"><div class="fig" data-fig="${p.id}"></div><div class="figbar"><button type="button" class="tAux">보조선 숨기기</button><button type="button" class="tRes">처음 각도</button><small>${esc(p.cap||'')}</small></div></div>`:''}
+ ${p.concept?`<div class="sec"><h4><i>개념</i> 이 문제에 쓰는 것</h4><ul class="concept">${p.concept.map(c=>`<li>${c[2]?`<span class="pg">${esc(c[2])}</span>`:''}<b>${c[0]}</b>${c[1]||''}</li>`).join('')}</ul></div>`:''}
+ ${p.given?`<div class="sec"><h4><i>정리</i> 문제에서 준 것</h4><ul class="given">${p.given.map(g=>`<li>${g}</li>`).join('')}</ul>${p.find?`<div class="find"><b>구할 것</b> ${p.find}</div>`:''}</div>`:''}
+ ${p.hints&&p.hints.length?`<div class="sec"><h4><i>힌트</i> 풀이 보기 전에 한 번 더</h4>${p.hints.map((h,i)=>`<details class="hint"><summary>힌트 ${i+1}</summary><div>${h}</div></details>`).join('')}</div>`:''}
+ <div class="sec"><h4><i>풀이</i> 한 단계씩</h4><ol class="steps">${p.steps.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ol></div>
+ <div class="sec"><div class="ansbox"><span>정답</span><b>${p.ans}</b></div></div>
+ ${p.trap?`<div class="sec trap"><b>실수 주의</b><br>${p.trap}</div>`:''}
+ ${p.vary?`<div class="sec vary"><b>선생님이 바꾼다면</b><br>${p.vary}</div>`:''}
+ <div class="sec"><h4>채점</h4><div class="marks">${['o','x','s'].map(m=>`<button type="button" data-m="${m}" class="${st.marks[p.id]===m?'on':''}">${{o:'✅ 맞음',x:'❌ 틀림',s:'⭐ 다시 보기'}[m]}</button>`).join('')}</div></div>
+ <div class="spfoot"><button type="button" data-go="-1">‹ 이전 문제</button><button type="button" class="primary" data-go="1">${nextOf(p)?'다음 문제 ›':'목록으로'}</button></div>`;
 }
+const seq=p=>setOf(p.set).items,nextOf=p=>{const a=seq(p);return a[a.indexOf(p)+1]},prevOf=p=>{const a=seq(p);return a[a.indexOf(p)-1]};
+function openSol(id){
+ const p=BY[id];if(!p)return false;cur=p;st.last=id;st.set=p.set;save();
+ $('#spTitle').textContent=`${setOf(p.set).name} · ${p.no}번`;
+ const b=$('#spBody');b.innerHTML=solHTML(p);b.scrollTop=0;tex(b);
+ $('#spPrev').disabled=!prevOf(p);$('#spNext').disabled=!nextOf(p);
+ $('#sp').classList.add('on');$('#sp').setAttribute('aria-hidden','false');document.body.classList.add('lock');
+ mountFigs(b,true);setTimeout(()=>$('#spClose').focus({preventScroll:true}),30);
+ return true;
+}
+function closeSol(){$('#sp').classList.remove('on');$('#sp').setAttribute('aria-hidden','true');document.body.classList.remove('lock');cur=null}
+const backToSet=()=>{location.hash='set-'+(cur?cur.set:st.set)};
+$('#spClose').onclick=backToSet;$('#spBk').onclick=backToSet;
+$('#spPrev').onclick=()=>{const q=cur&&prevOf(cur);if(q)location.hash='p-'+q.id};
+$('#spNext').onclick=()=>{const q=cur&&nextOf(cur);if(q)location.hash='p-'+q.id};
+$('#spBody').addEventListener('click',e=>{
+ const m=e.target.closest('.marks button');if(m&&cur){st.marks[cur.id]=st.marks[cur.id]===m.dataset.m?undefined:m.dataset.m;if(!st.marks[cur.id])delete st.marks[cur.id];save();$$('#spBody .marks button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.marks[cur.id]));refreshAll(false);return}
+ const g=e.target.closest('[data-go]');if(g&&cur){const q=g.dataset.go==='1'?nextOf(cur):prevOf(cur);if(q)location.hash='p-'+q.id;else if(g.dataset.go==='1')backToSet();return}
+ const f=e.target.closest('[data-fs]');if(f){st.fs=Math.max(.9,Math.min(1.35,+(st.fs+(+f.dataset.fs)*.075).toFixed(3)));document.documentElement.style.setProperty('--fs',st.fs);save()}
+});
+document.addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')backToSet();else if(e.key==='ArrowRight'&&!e.target.matches('input')){const q=nextOf(cur);if(q)location.hash='p-'+q.id}else if(e.key==='ArrowLeft'&&!e.target.matches('input')){const q=prevOf(cur);if(q)location.hash='p-'+q.id}});
+
+/* ---------- answer key + wrong list ---------- */
+let blur=false;
+function renderKey(){$('#keyList').className=blur?'kblur':'';$('#keyList').innerHTML=SETS.map(s=>`<div class="keyset"><h3>${esc(s.name)} <span class="muted" style="font-size:15px;font-weight:400">${esc(s.sub)}</span></h3><div class="keygrid">${s.items.map(p=>`<a class="kc ${st.marks[p.id]||''}" href="#p-${p.id}"><b>${esc(p.no)}번</b><span>${p.key||p.ans}</span></a>`).join('')}</div></div>`).join('');tex($('#keyList'))}
+$('#blurBtn').onclick=e=>{blur=!blur;e.target.classList.toggle('on',blur);e.target.textContent=blur?'정답 보이기':'정답 가리기';renderKey()};
+function renderWrong(){const ws=G.P.filter(p=>st.marks[p.id]==='x'||st.marks[p.id]==='s');
+ $('#wlist').innerHTML=ws.length?`<div class="sheet">${ws.map(p=>cardHTML(p,true)).join('')}</div>`:'<div class="card empty">아직 비어 있어. 해설 맨 아래에서 ❌나 ⭐를 누르면 여기 모여.</div>';tex($('#wlist'));if(ws.length)mountFigs($('#wlist'),false)}
+$('#wlist').addEventListener('click',e=>{if(e.target.closest('.figbar,a'))return;const c=e.target.closest('.pc');if(c)location.hash='p-'+c.dataset.id});
+let dirty={sheet:true,key:true,wrong:true};
+function refreshAll(rerenderSheet){renderProg();renderSets();renderPlan();dirty.key=true;dirty.wrong=true;if(rerenderSheet!==false)dirty.sheet=true;else $$('.pc').forEach(c=>{const h=c.querySelector('.pch');const old=h.querySelector('.st');if(old)old.remove();const chip=stChip(c.dataset.id);if(chip)h.querySelector('.lv').insertAdjacentHTML('afterend',chip)})}
 
 /* ---------- drill ---------- */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const nz=(a,b)=>{let v;do{v=ri(a,b)}while(!v);return v};const pick=a=>a[ri(0,a.length-1)];
@@ -636,6 +491,15 @@ const sq=n=>{let o=1,r=n;for(let i=2;i*i<=r;i++)while(r%(i*i)===0){o*=i;r/=i*i}r
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const frac=(p,q)=>{if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):`${p}/${q}`};
 const DT={
+ par:{n:'포물선 초점·준선',g(){const p=nz(-5,5);const vert=Math.random()<.5;const k=4*p;const t=(k>0?'':'−')+Math.abs(k);
+  if(!vert)return{q:`포물선 y² = ${t}x 의 초점의 좌표를 (a, b), 준선의 방정식을 x = k라 할 때, a, b, k의 값은?`,f:['a','b','k'],a:[p,0,-p],s:`4p = ${k} → p = ${p}. 초점 (p, 0) = (${p}, 0), 준선 x = −p = ${-p}`};
+  return{q:`포물선 x² = ${t}y 의 초점의 좌표를 (a, b), 준선의 방정식을 y = k라 할 때, a, b, k의 값은?`,f:['a','b','k'],a:[0,p,-p],s:`4p = ${k} → p = ${p}. 초점 (0, p) = (0, ${p}), 준선 y = −p = ${-p}`}}},
+ ell:{n:'타원 초점',g(){const[A2,B2]=pick([[25,9],[25,16],[169,25],[100,36],[16,7],[9,5],[36,20],[49,24],[12,3],[18,2]]);const swap=Math.random()<.5;const c2=A2-B2;
+  const eq=swap?`x²/${B2} + y²/${A2} = 1`:`x²/${A2} + y²/${B2} = 1`;
+  return{q:`타원 ${eq} 의 두 초점 사이의 거리는?`,f:['거리'],a:[2*Math.sqrt(c2)],s:`큰 분모 − 작은 분모 = c²: ${A2} − ${B2} = ${c2} → c = ${sq(c2)}, 초점은 ${swap?'y':'x'}축 위 (큰 분모 쪽). 거리 2c = 2×${sq(c2)}`}}},
+ hyp:{n:'쌍곡선 점근선·초점',g(){const[A2,B2]=pick([[9,16],[16,9],[4,5],[1,3],[3,1],[9,7],[4,12],[25,11],[8,1],[5,4]]);const neg=Math.random()<.5;
+  const eq=`x²/${A2} − y²/${B2} = ${neg?'−1':'1'}`;const c2=A2+B2;
+  return{q:`쌍곡선 ${eq} 의 점근선 중 기울기가 양수인 것의 기울기 m과, 초점의 좌표 (±c, 0) 또는 (0, ±c)의 c는?`,f:['m','c'],a:[Math.sqrt(B2/A2),Math.sqrt(c2)],s:`점근선 y = ±(√${B2}/√${A2})x (우변이 −1이어도 점근선은 같아). c² = a² + b² = ${A2} + ${B2} = ${c2} → c = ${sq(c2)}, 초점은 ${neg?'y':'x'}축 위`}}},
  sym:{n:'대칭이동',g(){const P=[nz(-6,6),nz(-6,6),nz(-6,6)];const T=pick([['xy평면',[1,1,-1]],['yz평면',[-1,1,1]],['zx평면',[1,-1,1]],['x축',[1,-1,-1]],['y축',[-1,1,-1]],['z축',[-1,-1,1]],['원점',[-1,-1,-1]]]);const A=P.map((v,i)=>v*T[1][i]);
   return{q:`점 P${pt(P)}를 ${T[0]}에 대하여 대칭이동한 점의 좌표는?`,f:['x','y','z'],a:A,s:`${T[0]} 대칭: ${T[0].includes('평면')?'그 평면에 없는 문자':T[0]==='원점'?'모든 좌표':'그 축 문자를 뺀 나머지'}의 부호가 바뀌어 → ${pt(A)}`}}},
  foot:{n:'수선의 발',g(){const P=[nz(-6,6),nz(-6,6),nz(-6,6)];const T=pick([['xy평면',[1,1,0]],['yz평면',[0,1,1]],['zx평면',[1,0,1]],['x축',[1,0,0]],['y축',[0,1,0]],['z축',[0,0,1]]]);const A=P.map((v,i)=>v*T[1][i]);
@@ -658,33 +522,38 @@ const DT={
   return{q:`좌표평면에서 두 직선 ${L(u,p1)}, ${L(v,p2)} 가 이루는 각의 크기를 θ라 할 때, cos θ의 값은?`,f:['cos θ'],a:[dot/Math.sqrt(uu*vv)],s:`방향벡터 (${u}), (${v}) → cos θ = |${u[0]*v[0]+u[1]*v[1]}| / (√${uu} × √${vv}) = ${dot}/√${uu*vv}`}}}
 };
 const parse=s=>{s=String(s).trim().replace(/\s+/g,'').replace(/루트|sqrt|r/gi,'√').replace(/−/g,'-');if(!s)return NaN;let e=s.replace(/√\(([^()]*)\)/g,'S($1)').replace(/√(\d+(\.\d+)?)/g,'S($1)').replace(/(\d|\))S/g,'$1*S').replace(/(\d|\))\(/g,'$1*(');if(/[^\d+\-*/().S]/.test(e))return NaN;try{return Function('S','return ('+e+')')(Math.sqrt)}catch(x){return NaN}};
-let dType='sym',cur=null;
-function dNew(){cur=DT[dType].g();$('#dq').textContent=cur.q;$('#dform').innerHTML=cur.f.map((n,i)=>`<label for="di${i}">${esc(n)}<input id="di${i}" inputmode="text" aria-label="${esc(n)}"></label>`).join('')+'<button type="submit">채점</button>';$('#dfb').textContent='';$('#dfb').className='fb';$('#dsol').textContent=cur.s;$('#dsolBox').open=false;$('#dstat').textContent=`누적 ${st.drill.ok} / ${st.drill.n} 정답`;}
+let dType='sym',dc=null;
+function dNew(){dc=DT[dType].g();$('#dq').textContent=dc.q;$('#dform').innerHTML=dc.f.map((n,i)=>`<label for="di${i}">${esc(n)}<input id="di${i}" inputmode="text" aria-label="${esc(n)}"></label>`).join('')+'<button type="submit">채점</button>';$('#dfb').textContent='';$('#dfb').className='fb';$('#dsol').textContent=dc.s;$('#dsolBox').open=false;$('#dstat').textContent=`누적 ${st.drill.ok} / ${st.drill.n} 정답`;}
 $('#dTypes').innerHTML=Object.entries(DT).map(([k,v])=>`<button type="button" class="chip" data-d="${k}">${v.n}</button>`).join('');
 const paintD=()=>$$('#dTypes .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===dType));
 $('#dTypes').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){dType=b.dataset.d;paintD();dNew()}});
-$('#dform').addEventListener('submit',e=>{e.preventDefault();const vals=cur.f.map((_,i)=>parse($('#di'+i).value));if(vals.some(isNaN)){$('#dfb').textContent='숫자로 써줘 (예: -3, 2/3, 2r15)';$('#dfb').className='fb no';return}
- const ok=vals.every((v,i)=>Math.abs(v-cur.a[i])<1e-6);st.drill.n++;if(ok)st.drill.ok++;save();$('#dfb').textContent=ok?'정답! 다음 문제로 가자.':'아쉬워. 풀이를 열어 보고 다시 해 봐.';$('#dfb').className='fb '+(ok?'ok':'no');if(!ok)$('#dsolBox').open=true;$('#dstat').textContent=`누적 ${st.drill.ok} / ${st.drill.n} 정답`});
+$('#dform').addEventListener('submit',e=>{e.preventDefault();const vals=dc.f.map((_,i)=>parse($('#di'+i).value));if(vals.some(isNaN)){$('#dfb').textContent='숫자로 써줘 (예: -3, 2/3, 2r15)';$('#dfb').className='fb no';return}
+ const ok=vals.every((v,i)=>Math.abs(v-dc.a[i])<1e-6);st.drill.n++;if(ok)st.drill.ok++;save();$('#dfb').textContent=ok?'정답! 다음 문제로 가자.':'아쉬워. 풀이를 열어 보고 다시 해 봐.';$('#dfb').className='fb '+(ok?'ok':'no');if(!ok)$('#dsolBox').open=true;$('#dstat').textContent=`누적 ${st.drill.ok} / ${st.drill.n} 정답`});
 $('#dnext').onclick=dNew;
 
-/* ---------- views ---------- */
-let hero=null,samV=null;
-function route(){
- let h=location.hash.slice(1)||'today';let target=null;
- if(/^p\d/.test(h)){target=h;h='sol'}
- if(!['today','sol','formula','drill','wrong'].includes(h))h='today';
- $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
- $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===h));
- if(h==='today'){hero=hero||view3d($('#heroFig'),PLAN[ti].fig);if(hero){hero.draw();$('#heroCap').textContent=hero.cap}}
- if(h==='formula'&&!samV){samV=view3d($('#fSam'),'sam');samV&&samV.toggle()}
- if(target){fWs='all';fTag=null;renderChips();const el=document.getElementById(target);el&&requestAnimationFrame(()=>el.scrollIntoView())}
-}
-$('#heroAux').onclick=e=>{if(!hero)return;const on=hero.toggle();e.target.classList.toggle('on',on);e.target.textContent=on?'보조선 숨기기':'보조선 보기'};
-$('#heroReset').onclick=()=>hero&&hero.reset();
-window.addEventListener('hashchange',route);
 
-renderPlan();renderChips();paintMarks();renderProg();renderWrong();paintD();dNew();route();
-if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})}
+
+/* ---------- routing ---------- */
+let hero=null,samV=null,sheetSet=null;
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+function route(){
+ const h=location.hash.slice(1)||'today';
+ if(h.startsWith('p-')&&BY[h.slice(2)]){const p=BY[h.slice(2)];if(!$('#v-probs').classList.contains('on')||sheetSet!==p.set||query){query='';$('#q').value='';st.set=p.set;show('probs');renderSheet();sheetSet=p.set;dirty.sheet=false}openSol(p.id);return}
+ closeSol();
+ let v=h;if(h.startsWith('set-')){const s=h.slice(4);if(setOf(s)){st.set=s;save()}v='probs'}
+ if(!['today','probs','key','formula','drill','wrong'].includes(v))v='today';
+ show(v);
+ if(v==='probs'&&(dirty.sheet||sheetSet!==st.set)){renderSheet();sheetSet=st.set;dirty.sheet=false;const b=$('#sets .on');b&&b.scrollIntoView({block:'nearest',inline:'center'})}
+ if(v==='key'&&dirty.key){renderKey();dirty.key=false}
+ if(v==='wrong'&&dirty.wrong){renderWrong();dirty.wrong=false}
+ if(v==='today'){const hp=BY[PLAN[ti].fig];if(!hero&&hp&&hp.fig){hero=G.view($('#heroFig'),hp.fig,{});$('#heroCap').textContent=`${setOf(hp.set).name} ${hp.no}번 · ${hp.cap||''}`;if(!hero.hasAux)$('#heroAux').remove();if(hero.flat)$('#heroReset').remove()}}
+ if(v==='formula'&&!samV){samV=G.view($('#fSam'),SAM,{aux:true});tex($('#v-formula'))}
+}
+const SAM={p:{P:[0,0,4],O:[0,0,0],H:[3,0,0]},poly:[[[[-3,-4,0],[6,-4,0],[6,4,0],[-3,4,0]],'pl']],seg:[[[3,-4,0],[3,4,0],'e'],['P','O','k'],['O','H','a'],['P','H','a']],lab:{'α':[-2.4,-3.4,0],'l':[3,4.5,0]}};
+$('#heroAux')&&($('#heroAux').onclick=e=>{if(!hero)return;const on=hero.toggle();e.target.classList.toggle('on',on);e.target.textContent=on?'보조선 숨기기':'보조선 보기'});
+$('#heroReset')&&($('#heroReset').onclick=()=>hero&&hero.reset());
+window.addEventListener('hashchange',route);
+renderPlan();renderProg();dNew();paintD();route();
 }
 </script>
 </body>
