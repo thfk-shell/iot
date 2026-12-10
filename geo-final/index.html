@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기하 기말 해설집</title>
 <meta name="claude:search" content="고등학교 기하 기말고사 대비 풀이집. 학습지와 교과서 중단원·대단원 문제가 문제지처럼 놓여 있고, 문제를 누르면 개념, 조건 정리, 단계별 상세 풀이, 정답이 패널로 열린다. 공간도형은 손가락으로 돌려 보는 3D 그림, 이차곡선과 벡터는 좌표 그림이 함께 나온다. 정답표, 공식집, 숫자가 바뀌는 기초 연습, D-day 계획표, 오답노트가 있다.">
+<script>try{var _s=JSON.parse(localStorage.getItem('geo-final-v1')||'null');if(_s&&_s.theme)document.documentElement.dataset.theme=_s.theme}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -36,6 +37,7 @@ header{background:var(--band);color:#fff}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:12px 15px;border-radius:10px 10px 0 0;font-weight:600;opacity:.82}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+.navrow{display:flex;align-items:center;gap:8px}.navrow nav{flex:1;min-width:0}.themeBtn{flex:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 13px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap}.themeBtn:hover{background:rgba(255,255,255,.26)}.themeBtn:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.themeBtn .tw{display:none}.themeBtn{padding:6px 10px}}
 main{padding-block:26px 72px}
 .view{display:none}.view.on{display:block}
 .muted{color:var(--mut)}
@@ -192,9 +194,9 @@ details.dsol>div{padding:0 14px 12px}
   <div><h1>기하 기말 해설집</h1><p>학습지 (1)~(7) · 교과서 중단원·대단원 · 천재(전인태)</p></div>
   <div class="dday"><b id="dd">D-4</b><span>12월 14일 (월) 기말 수행평가</span></div>
  </div>
- <div class="wrap"><nav id="nav">
+ <div class="wrap navrow"><nav id="nav">
   <a href="#today" data-v="today">오늘</a><a href="#probs" data-v="probs">문제·해설</a><a href="#key" data-v="key">정답표</a><a href="#formula" data-v="formula">공식집</a><a href="#drill" data-v="drill">기초 연습</a><a href="#wrong" data-v="wrong">오답노트</a>
- </nav></div>
+ </nav><button type="button" id="themeBtn" class="themeBtn" aria-label="라이트 모드와 다크 모드 바꾸기"></button></div>
 </header>
 <main class="wrap">
 
@@ -373,6 +375,9 @@ let st={marks:{},plan:{},drill:{ok:0,n:0},last:null,fs:1,set:'ws4'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 for(const k of Object.keys(st.marks)){const m=k.match(/^p(\d)-(\d+)$/);if(m){st.marks[`ws${m[1]}-${m[2]}`]=st.marks[k];delete st.marks[k]}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const curTheme=()=>st.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function applyTheme(){const t=curTheme();document.documentElement.dataset.theme=t;const b=document.getElementById('themeBtn');if(b){b.innerHTML=(t==='dark'?'☀ 라이트':'☾ 다크')+'<span class="tw"> 모드</span>';b.setAttribute('aria-pressed',t==='dark')}}
+applyTheme();document.getElementById('themeBtn').addEventListener('click',()=>{st.theme=curTheme()==='dark'?'light':'dark';save();applyTheme()});
 document.documentElement.style.setProperty('--fs',st.fs);
 
 /* ---------- sets ---------- */
