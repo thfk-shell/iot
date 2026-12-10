@@ -328,7 +328,7 @@ G.view=function(box,f,opt){
   const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
   let k,pr;
   if(flat){const pad=24;k=Math.min((W-2*pad)/(bx[1]-bx[0]),(H-2*pad)/(bx[3]-bx[2]));pr=v=>{v=P(v);return[W/2+(v[0]-ctr[0])*k,H/2-(v[1]-ctr[1])*k]}}
-  else{k=Math.min(W,H)/2/(rad*.95);pr=v=>{v=P(v);const x=v[0]-ctr[0],y=v[1]-ctr[1],z=v[2]-ctr[2];const x1=x*Math.cos(yaw)-y*Math.sin(yaw),y1=x*Math.sin(yaw)+y*Math.cos(yaw);return[W/2+x1*k,H/2-(z*Math.cos(pit)+y1*Math.sin(pit))*k]}}
+  else{k=Math.min(W,H)/2/(rad*1.08);pr=v=>{v=P(v);const x=v[0]-ctr[0],y=v[1]-ctr[1],z=v[2]-ctr[2];const x1=x*Math.cos(yaw)-y*Math.sin(yaw),y1=x*Math.sin(yaw)+y*Math.cos(yaw);return[W/2+x1*k,H/2-(z*Math.cos(pit)+y1*Math.sin(pit))*k]}}
   const pts=a=>a.map(v=>pr(v).map(n=>n.toFixed(1)).join(',')).join(' ');
   const ok=s=>s!=='a'||aux;
   let o='';
