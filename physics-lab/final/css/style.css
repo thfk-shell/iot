@@ -262,3 +262,8 @@ foot,.foot{display:block;border-top:1px solid var(--line);margin-top:48px;paddin
 .extime.over{color:var(--bad)}
 .exttl{margin:14px 0 10px;font-size:18px}
 .exttl span{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;padding:1px 9px;margin-right:6px;font:800 14px "Gothic A1";vertical-align:2px}
+/* 라이트/다크 전환 버튼 */
+.themebtn{flex:none;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+.themebtn:hover{border-color:var(--ink)}
+@media (max-width:600px){.themebtn{padding:0 10px;font-size:15px}.themebtn .tl{display:none}}
+.themebtn .tl{margin-left:4px}
