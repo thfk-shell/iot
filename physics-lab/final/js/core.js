@@ -9,7 +9,7 @@
  *   6. 기록 저장       : store, PROG
  * 단원 파일(js/sec/*.js)은 LAB.reg({...}) 로 자기 내용을 등록한다.
  * ===================================================================== */
-const LAB={secs:[],reg(s){this.secs.push(s)}};
+const LAB={secs:[],ex:{},reg(s){this.secs.push(s)},exam(id,a){this.ex[id]=a}}; // exam: 단원별 모의고사 수준 문제(js/exam/*.js)
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const PI=Math.PI;
 

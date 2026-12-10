@@ -81,10 +81,36 @@ function poe(el,qs){if(!qs.length){el.remove();return}let k=0;
       $('.why',el).innerHTML=`<b style="color:var(--${i===q.a?'ok':'bad'})">${i===q.a?'예상 적중!':'예상과 달랐지?'}</b> ${tex(q.why)} <span class="mut">아래 실험으로 직접 확인해 봐.</span>`+(k<qs.length-1?`<div class="poe-nav"><button class="btn ghost" id="pn">다음 질문</button></div>`:'');
       const pn=$('#pn',el);if(pn)pn.onclick=()=>{k++;delete el.dataset.done;draw()}})};draw()}
 function typesTab(s,tb,type){
-  const t=type||s.types.find(x=>x.tid===UI.type[s.id])||s.types[0];UI.type[s.id]=t.tid;saveUI();
-  tb.innerHTML=`<div class="tlay"><div class="tlist" role="list">${s.types.map(x=>`<button role="listitem" data-t="${x.tid}" aria-current="${x===t}"><b>${x.no}</b><span>${x.name}</span>${dots(x.tid)}</button>`).join('')}</div><div id="tp"></div></div>`;
-  $$('.tlist button',tb).forEach(b=>b.onclick=()=>{typesTab(s,tb,byT[b.dataset.t]);if(innerWidth<900)$('#tp').scrollIntoView({behavior:'smooth',block:'start'})});
-  typePanel(s,t,$('#tp'),tb);
+  const nx=(LAB.ex[s.id]||[]).length,isEx=nx>0&&(type==='exam'||(!type&&UI.type[s.id]==='exam'));
+  const t=isEx?null:(type&&type!=='exam'?type:null)||s.types.find(x=>x.tid===UI.type[s.id])||s.types[0];UI.type[s.id]=isEx?'exam':t.tid;saveUI();
+  tb.innerHTML=`<div class="tlay"><div class="tlist" role="list">${s.types.map(x=>`<button role="listitem" data-t="${x.tid}" aria-current="${x===t}"><b>${x.no}</b><span>${x.name}</span>${dots(x.tid)}</button>`).join('')}${nx?`<button role="listitem" class="exbtn" data-t="exam" aria-current="${isEx}"><b>★</b><span>모의고사 수준 문제 풀기</span>${exBadge(s)}</button>`:''}</div><div id="tp"></div></div>`;
+  $$('.tlist button',tb).forEach(b=>b.onclick=()=>{typesTab(s,tb,b.dataset.t==='exam'?'exam':byT[b.dataset.t]);if(innerWidth<900)$('#tp').scrollIntoView({behavior:'smooth',block:'start'})});
+  isEx?examPanel(s,$('#tp'),tb):typePanel(s,t,$('#tp'),tb);
+}
+/* ---------------- 모의고사 수준 문제 ---------------- */
+const EXS=store.get('exam',{}); // 단원별 [문제 번호] = 'ok'(바로 맞힘) | 'hint'(힌트·두 번째) | 'no'(틀림)
+const exBadge=s=>{const st=EXS[s.id]||[],n=(LAB.ex[s.id]||[]).length,ok=st.filter(x=>x==='ok').length;return `<span class="exb">${ok}/${n}</span>`};
+const exGen=(s,k)=>{const it=LAB.ex[s.id][k];for(let r=0;r<40;r++){try{const p=it.g();p.tid=s.id+'X';p.exl=`${s.no} · 모의고사 ${k+1}번 · ${it.t}`;p.lv='모의고사';return p}catch(e){if(r===39)console.error(s.id,k,e)}}};
+function examPanel(s,host,tb){
+  const X=LAB.ex[s.id],st=EXS[s.id]||(EXS[s.id]=[]);UI.exi=UI.exi||{};let k=Math.min(UI.exi[s.id]||0,X.length-1),t0=0,tick=null;
+  host.innerHTML=`<h2>모의고사 수준 문제</h2><div class="tip"><b class="t">이 칸은</b><ul><li>개념 2~3개를 엮은 <b>실전·고난도</b> 문제 ${X.length}개야. 대표유형을 먼저 익힌 다음 도전하자.</li><li>힌트 없이 끝까지 풀어 보고, 막히면 <b>힌트 보기</b>로 풀이를 한 줄씩 열어. 권장 시간을 넘기면 시계가 빨개져.</li><li><b>새 수치로</b>를 누르면 숫자와 보기가 바뀐 문제가 다시 나와. 틀린 문제는 오답 노트에 저장돼.</li></ul></div>
+   <div class="exbar"><div class="exnav" role="group" aria-label="문제 번호"></div><span class="extime" id="ext" aria-live="off"></span></div>
+   <h3 class="exttl" id="exh"></h3><div id="pz"></div>
+   <div class="below"><button class="btn ghost" id="xp">← 이전</button><button class="btn ghost" id="xr">새 수치로</button><button class="btn" id="xn">다음 문제 →</button></div><p class="small mut" id="xs"></p>`;
+  const nav=()=>{$('.exnav',host).innerHTML=X.map((x,i)=>`<button data-k="${i}" class="${st[i]||''}" aria-current="${i===k}" aria-label="${i+1}번${st[i]?' ('+{ok:'바로 맞힘',hint:'힌트 사용',no:'틀림'}[st[i]]+')':''}">${i+1}</button>`).join('');
+    $$('.exnav button',host).forEach(b=>b.onclick=()=>{k=+b.dataset.k;show()});
+    const ok=st.filter(x=>x==='ok').length,tried=st.filter(Boolean).length;
+    $('#xs').innerHTML=tried?`푼 문제 ${tried} / ${X.length} · 바로 맞힘 <b>${ok}</b>${tried===X.length?(ok===X.length?' — <b style="color:var(--ok)">전부 바로 맞혔어! 이 단원 고난도까지 완성.</b>':' — 빨간·노란 번호를 새 수치로 다시 풀어 보자.'):''}`:'아직 푼 문제 없음';
+    const b=$('.exbtn .exb',tb);if(b)b.outerHTML=exBadge(s)};
+  const clock=()=>{const el=$('#ext');if(!el||!el.isConnected){clearInterval(tick);return}const sec=Math.floor((Date.now()-t0)/1000),lim=(X[k].tm||3)*60;
+    el.textContent=`⏱ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} / 권장 ${X[k].tm||3}분`;el.classList.toggle('over',sec>lim)};
+  const show=()=>{UI.exi[s.id]=k;saveUI();clearInterval(tick);t0=Date.now();clock();tick=setInterval(clock,1000);
+    $('#exh').innerHTML=`<span>${k+1}번</span> ${X[k].t}`;const p=exGen(s,k);nav();
+    showProblem($('#pz'),p,'solo',r=>{clearInterval(tick);st[k]=r.clean?'ok':r.solved?'hint':'no';store.set('exam',EXS);if(!r.clean)addWrong(p);nav()});
+    $('#xp').disabled=k===0;$('#xn').textContent=k<X.length-1?'다음 문제 →':'처음 문제로 ↺'};
+  $('#xp').onclick=()=>{if(k>0){k--;show()}};$('#xr').onclick=()=>show();
+  $('#xn').onclick=()=>{k=k<X.length-1?k+1:0;show();$('#exh').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  show();
 }
 function typePanel(s,t,host,tb){
   let step=UI.step[t.tid]||'ex';
@@ -98,14 +124,14 @@ function typePanel(s,t,host,tb){
   const nxs=$('#nxs');
   const render=()=>{$$('.steps3 button',host).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===step)));UI.step[t.tid]=step;saveUI();
     const p=gen(t,step==='ex'?t.gens[gi++%t.gens.length]:null);
-    nxs.textContent=step==='ex'?'이해했어, 따라 풀기 →':step==='guide'?'혼자 풀기 →':(()=>{const i=s.types.indexOf(t);return i<s.types.length-1?'다음 유형 →':'섞어 풀기 →'})();
+    nxs.textContent=step==='ex'?'이해했어, 따라 풀기 →':step==='guide'?'혼자 풀기 →':(()=>{const i=s.types.indexOf(t);return i<s.types.length-1?'다음 유형 →':(LAB.ex[s.id]||[]).length?'모의고사 수준 문제 →':'섞어 풀기 →'})();
     showProblem($('#pz'),p,step,r=>{if(step==='solo'){record(t.tid,r.clean);if(!r.clean)addWrong(p);stat();
       if(r.clean&&PROG[t.tid].s===MASTER){$('#pst').insertAdjacentHTML('afterbegin','<b style="color:var(--ok)">이 유형 완성! </b>')}}
       $('#nx').textContent='다음 문제';$('#nx').className='btn acc'});
     $('#nx').textContent='문제 바꾸기';$('#nx').className='btn ghost';stat()};
   $$('.steps3 button',host).forEach(b=>b.onclick=()=>{step=b.dataset.s;render()});
   $('#nx').onclick=()=>{render();$('#pz').scrollIntoView({behavior:'smooth',block:'nearest'})};
-  nxs.onclick=()=>{if(step==='ex'){step='guide';render()}else if(step==='guide'){step='solo';render()}else{const i=s.types.indexOf(t);if(i<s.types.length-1){typesTab(s,tb,s.types[i+1]);$('#tp').scrollIntoView({behavior:'smooth',block:'start'})}else location.hash='mix'}};
+  nxs.onclick=()=>{if(step==='ex'){step='guide';render()}else if(step==='guide'){step='solo';render()}else{const i=s.types.indexOf(t);if(i<s.types.length-1){typesTab(s,tb,s.types[i+1]);$('#tp').scrollIntoView({behavior:'smooth',block:'start'})}else if((LAB.ex[s.id]||[]).length){typesTab(s,tb,'exam');$('#tp').scrollIntoView({behavior:'smooth',block:'start'})}else location.hash='mix'}};
   render();
 }
 function essayTab(s,tb){
@@ -172,9 +198,9 @@ function cards(){
 function wrong(){
   main.dataset.u='heat';const w=store.get('wrong',[]);
   main.innerHTML=`<div class="wrap"><header class="head"><h1>오답 노트</h1><p class="lead">이 노트에서 틀렸거나 힌트를 쓴 문제가 모여. 다시 풀어서 바로 맞히면 노트에서 빠져.</p></header>
-   ${w.length?`<div class="wl">${w.map((x,i)=>{const t=byT[x.p.tid];return `<div class="card"><div class="row-btns" style="justify-content:space-between"><b>${t?t.sec.no+' · '+t.name:''}</b><span class="row-btns"><button class="btn" data-r="${i}">다시 풀기</button><button class="btn ghost" data-d="${i}">삭제</button></span></div><div id="w${i}" style="margin-top:12px"></div></div>`}).join('')}</div>
+   ${w.length?`<div class="wl">${w.map((x,i)=>{const t=byT[x.p.tid];return `<div class="card"><div class="row-btns" style="justify-content:space-between"><b>${t?t.sec.no+' · '+t.name:(x.p.exl||'')}</b><span class="row-btns"><button class="btn" data-r="${i}">다시 풀기</button><button class="btn ghost" data-d="${i}">삭제</button></span></div><div id="w${i}" style="margin-top:12px"></div></div>`}).join('')}</div>
    <div class="below"><button class="btn ghost" id="clr">오답 노트 비우기</button></div>`:'<div class="card"><p>아직 오답이 없어. 혼자 풀기나 섞어 풀기에서 틀린 문제가 여기에 모여.</p><a class="btn acc" href="#mix">섞어 풀기 하러 가기</a></div>'}</div>`;
-  $$('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,x=w[i];main.dataset.u=(byT[x.p.tid]||{sec:{u:'heat'}}).sec.u;
+  $$('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r,x=w[i];main.dataset.u=(byT[x.p.tid]||{sec:SECS.find(z=>z.id===String(x.p.tid).slice(0,3))||{u:'heat'}}).sec.u;
     showProblem($('#w'+i),x.p,'solo',r=>{if(r.clean){const all=store.get('wrong',[]).filter(y=>y.key!==x.key);store.set('wrong',all);$('#w'+i).insertAdjacentHTML('beforeend','<p class="fb ok">해결! 오답 노트에서 뺐어.</p>')}})});
   $$('[data-d]').forEach(b=>b.onclick=()=>{const x=w[+b.dataset.d];store.set('wrong',store.get('wrong',[]).filter(y=>y.key!==x.key));wrong()});
   const c=$('#clr');if(c)c.onclick=()=>{if(c.dataset.sure){store.set('wrong',[]);wrong()}else{c.dataset.sure=1;c.textContent='정말 비울까? 한 번 더 누르면 비워져'}};
@@ -193,8 +219,9 @@ const VIEWS={home,mix,cards,wrong,sum};
 function route(){
   const h=decodeURIComponent(location.hash.slice(1))||'home';
   const s=SECS.find(x=>x.id===h);
-  if(byT[h])section(byT[h].sec,'types',byT[h]);else if(s)section(s);else (VIEWS[h]||home)();
-  const r=byT[h]?byT[h].sec.id:s?s.id:VIEWS[h]?h:'home';
+  const xs=/x$/.test(h)&&SECS.find(x=>x.id===h.slice(0,-1));
+  if(byT[h])section(byT[h].sec,'types',byT[h]);else if(xs)section(xs,'types','exam');else if(s)section(s);else (VIEWS[h]||home)();
+  const r=byT[h]?byT[h].sec.id:xs?xs.id:s?s.id:VIEWS[h]?h:'home';
   $$('a',nav).forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const cur=$('[aria-current=page]',nav);if(cur){const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();nav.scrollBy({left:cr.left-nr.left-(nr.width-cr.width)/2,behavior:'smooth'})}
   scrollTo(0,0);

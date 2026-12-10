@@ -247,3 +247,18 @@ foot,.foot{display:block;border-top:1px solid var(--line);margin-top:48px;paddin
  .prog{max-width:none;min-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 모의고사 수준 문제 */
+.tlist .exbtn{margin-top:10px;border-style:dashed;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--paper))}
+.tlist .exbtn b{font-size:15px}
+.tlist .exbtn .exb{font:700 12px "Gothic A1";color:var(--acc);background:var(--paper);border:1px solid var(--acc);border-radius:99px;padding:1px 8px}
+.exbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px}
+.exnav{display:flex;flex-wrap:wrap;gap:6px}
+.exnav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font:800 15px "Gothic A1";color:var(--ink);cursor:pointer}
+.exnav button[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.exnav button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.exnav button.hint{background:color-mix(in srgb,var(--hi) 70%,var(--paper));border-color:#c9a400}
+.exnav button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.extime{font:700 14px "Gothic A1";color:var(--mut);font-variant-numeric:tabular-nums}
+.extime.over{color:var(--bad)}
+.exttl{margin:14px 0 10px;font-size:18px}
+.exttl span{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;padding:1px 9px;margin-right:6px;font:800 14px "Gothic A1";vertical-align:2px}
