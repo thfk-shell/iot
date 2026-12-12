@@ -157,9 +157,10 @@ details.hint>div{padding:0 14px 12px}
 /* answer key */
 .keyset{margin:22px 0}
 .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
-.kc{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:inherit;text-decoration:none;min-height:44px}
+.kc{min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:inherit;text-decoration:none;min-height:44px}
 .kc b{font-weight:700}
-.kc span{color:var(--red);font-weight:700;white-space:nowrap}
+.kc span{color:var(--red);font-weight:700;white-space:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
+.kc span .katex{white-space:nowrap}
 .kc.o{border-color:var(--ok)}.kc.x{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}.kc.s{border-color:var(--star)}
 .kblur .kc span{filter:blur(6px)}
 /* formula */
@@ -383,6 +384,7 @@ document.documentElement.style.setProperty('--fs',st.fs);
 /* ---------- sets ---------- */
 const SETS=[
  ['ws1','학습지 (1)','이차곡선'],['ws2','학습지 (2)','평가원·수능 이차곡선'],['ws3','학습지 (3)','이차곡선 접선'],['ws4','학습지 (4)','공간도형'],['ws5','학습지 (5)','공간좌표'],['ws6','학습지 (6)','벡터'],['ws7','학습지 (7)','25년 11월 수능'],
+ ['t11','Ⅰ-1 중단원','포물선 p.24~25'],['t12','Ⅰ-2 중단원','타원 p.40~41'],['t13','Ⅰ-3 중단원','쌍곡선 p.60~61'],['t1d','Ⅰ 대단원','평가하기 p.66~67'],
  ['t21','Ⅱ-1 중단원','공간도형 p.87~89'],['t22','Ⅱ-2 중단원','공간좌표 p.105~107'],['t2d','Ⅱ 대단원','평가하기 p.111~113'],['t31','Ⅲ-1 중단원','벡터의 연산'],['t32','Ⅲ-2 중단원','성분과 내적'],['t33','Ⅲ-3 중단원','도형의 방정식 p.172~173'],['t3d','Ⅲ 대단원','평가하기 p.177~179']
 ].map(([id,name,sub])=>({id,name,sub,items:G.P.filter(p=>p.set===id)})).filter(s=>s.items.length);
 const BY={};G.P.forEach(p=>BY[p.id]=p);
