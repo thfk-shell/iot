@@ -60,16 +60,26 @@ s24:{4:{t:'Q · ΔU · W 표 채우기 — 단열 과정이 있는 순환',tm:5,
    {fig,exact:false,tol:.01,alt:`일의 합으로 풀기: 한 순환의 알짜 일 = 흡수한 열 − 방출한 열 = ${5*a} − ${5*c} = ${5*(a-c)} J. 이것은 네 과정의 일의 합과 같으므로 ${2*a} + ${b} + (−${2*c}) + $W_{DA}$ = ${5*(a-c)} → $W_{DA}$ = −${d} J. / 열효율도 바로: $e$ = ${5*(a-c)} ÷ ${5*a} = ${f((a-c)/a*100,1)}%`,
     diag:[[-d,'부호! 외부로부터 받은 일의 크기를 묻고 있어.'],[3*a,'그건 A → B의 ΔU야.']]})}}},
 
-s25:{2:{t:'카르노 기관보다 못한 열기관 — 전체 엔트로피',tm:4,g(){
-  const [TH,TL]=pick([[600,300],[500,300],[800,400],[400,300],[800,200]]),QH=pick([1200,2400,3000]),eC=1-TL/TH,W=QH*eC*pick([1/3,1/2,2/3]);
-  if(Math.abs(W-Math.round(W))>1e-9)throw 0;const QL=QH-W,dS=-QH/TH+QL/TL,Wc=QH*eC;
-  return Q.num(`${TH} K의 고열원과 ${TL} K의 저열원 사이에서 작동하는 열기관이 한 순환 동안 고열원에서 ${QH} J의 열을 흡수하여 ${f(W)} J의 일을 하고, 나머지 열을 저열원으로 방출한다. 한 순환 동안 고열원, 저열원, 작동 기체를 모두 합한 엔트로피 변화량은 몇 J/K인가?`,dS,'J/K',
-   ['작동 기체는 한 순환 후 처음 상태로 돌아온다 → $ΔS_{기체} = 0$',
-    `방출 열 $Q_L = Q_H − W$ = ${QH} − ${f(W)} = ${f(QL)} J`,
-    `고열원: $−${fr('Q_H','T_H')}$ = −${f(QH/TH,3)} J/K, 저열원: $+${fr('Q_L','T_L')}$ = +${f(QL/TL,3)} J/K`,
-    `합 = <b>${f(dS,3)} J/K</b> > 0 → 비가역 기관 (카르노 효율 ${f(eC*100,1)}%보다 효율이 낮다)`],
-   {tol:.01,d:3,alt:`"덜 한 일"로 풀기: 같은 열을 받은 카르노 기관이라면 $W_c = Q_H(1 − ${fr('T_L','T_H')})$ = ${f(Wc)} J의 일을 하고 전체 엔트로피 변화가 0이다. 이 기관은 ${f(Wc-W)} J을 덜 해서 그만큼 저열원에 더 버리므로 $ΔS = ${fr('W_c − W','T_L')}$ = ${f(Wc-W)} ÷ ${TL} = ${f(dS,3)} J/K.`,
-    diag:[[QL/TL,'저열원만 계산했어. 고열원은 열을 잃었으니 −Q_H/T_H도 더해야 해.'],[-dS,'부호 확인: 열을 받은 쪽이 +야.']]})}}},
+s25:{2:{t:'냉장고는 제2법칙을 어기는가 — 에너지 장부와 전체 엔트로피',tm:4,g(){
+  const [TL,TH]=pick([[250,300],[240,300],[200,300]]),QL=pick([600,1000,1200,1500]),Wmin=QL*(TH/TL-1);
+  if(Math.abs(Wmin-Math.round(Wmin))>1e-9||Wmin%2)throw 0;const W=2*Wmin,QH=QL+W;
+  const dS=w=>-QL/TL+(QL+w)/TH,W2=pick([Wmin/2,Wmin,1.5*Wmin]),ok2=W2>=Wmin-1e-9;
+  const fig=`<svg viewBox="0 0 330 104" class="plot" role="img" aria-label="냉장고 에너지 흐름">
+<rect x="6" y="30" width="78" height="44" rx="3" style="fill:none;stroke:var(--ink);stroke-width:1.3"/><text x="45" y="48" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--ink)">안쪽 (저온)</text><text x="45" y="64" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${TL} K</text>
+<circle cx="165" cy="52" r="24" style="fill:none;stroke:var(--ink);stroke-width:1.4"/><text x="165" y="56" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--ink)">냉장고</text>
+<rect x="246" y="30" width="78" height="44" rx="3" style="fill:none;stroke:var(--ink);stroke-width:1.3"/><text x="285" y="48" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--ink)">바깥 (고온)</text><text x="285" y="64" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${TH} K</text>
+<line x1="84" y1="52" x2="134" y2="52" style="stroke:var(--ink);stroke-width:2"/><polygon points="141,52 132,47 132,57" style="fill:var(--ink)"/><text x="110" y="44" text-anchor="middle" style="font-size:11px;fill:var(--ink)">${QL} J</text>
+<line x1="189" y1="52" x2="238" y2="52" style="stroke:var(--ink);stroke-width:3"/><polygon points="246,52 236,46 236,58" style="fill:var(--ink)"/><text x="216" y="44" text-anchor="middle" style="font-size:11px;fill:var(--ink)">방출 열</text>
+<line x1="165" y1="100" x2="165" y2="84" style="stroke:var(--ink);stroke-width:2"/><polygon points="165,77 160,86 170,86" style="fill:var(--ink)"/><text x="174" y="98" style="font-size:11px;fill:var(--ink)">전기 에너지(일) ${W} J</text>
+<text x="165" y="16" text-anchor="middle" style="font-size:11px;fill:var(--mut)">한 순환 동안</text></svg>`;
+  return Q.bogi(`그림은 냉장고가 한 순환 동안 온도 ${TL} K로 일정한 안쪽에서 열 ${QL} J을 빼내고, 전기 에너지(일) ${W} J을 공급받아 온도 ${TH} K로 일정한 바깥으로 열을 방출하는 것을 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 있는 대로 고른 것은?`,[
+   pick([[`바깥으로 방출하는 열량은 ${QH} J이다.`,true,`에너지 보존(제1법칙): 들어온 ${QL} + ${W} = 나간 열 ${QH} J.`],
+         [`바깥으로 방출하는 열량은 안쪽에서 빼낸 열량과 같은 ${QL} J이다.`,false,`공급받은 일도 열로 바뀌어 나간다: ${QL} + ${W} = ${QH} J.`]]),
+   pick([['한 순환 동안 냉장고 안쪽의 엔트로피는 감소한다.',true,`안쪽은 열을 잃으므로 $−Q_L/T_L$ = −${f(QL/TL,2)} J/K. 그래도 바깥이 +${f(QH/TH,2)} J/K로 더 많이 늘어 전체는 증가한다.`],
+         ['냉장고 안쪽의 엔트로피가 감소하므로 이 냉장고는 열역학 제2법칙에 위배된다.',false,`제2법칙은 "전체" 엔트로피가 감소하지 않는다는 것이다. 전체 = −${f(QL/TL,2)} + ${f(QH/TH,2)} = +${f(dS(W),2)} J/K > 0.`]]),
+   [`같은 열 ${QL} J을 빼내면서 공급하는 일을 ${f(W2)} J로 줄여도 열역학 제2법칙에 어긋나지 않는다.`,ok2,`방출 열 = ${f(QL+W2)} J → 전체 $ΔS$ = −${QL}/${TL} + ${f(QL+W2)}/${TH} = ${f(dS(W2),3)} J/K → ${ok2?(Math.abs(dS(W2))<1e-9?'0 (가역 냉장고의 한계) → 가능':'0보다 크다 → 가능'):'음수 → 불가능'}.`]],
+   {fig,pre:['제1법칙(에너지 장부)과 제2법칙(전체 엔트로피)을 <b>따로</b> 확인한다: $Q_H = Q_L + W$, $ΔS_{전체} = −'+fr('Q_L','T_L')+' + '+fr('Q_H','T_H')+' ≥ 0$'],
+    alt:`카르노(가역) 냉장고와 비교: 가역이면 $${fr('Q_H','Q_L')} = ${fr('T_H','T_L')}$이므로 필요한 최소 일 $W_{min} = Q_L(${fr('T_H','T_L')} − 1)$ = ${QL} × (${TH}/${TL} − 1) = ${f(Wmin)} J. 공급하는 일이 이보다 크거나 같으면 가능, 작으면 불가능 — ㄷ을 엔트로피 계산 없이 판정할 수 있다.`})}}},
 
 s31:{0:{t:'운동 에너지 = 퍼텐셜 에너지가 되는 순간',tm:4,g(){
   const r=Math.SQRT1_2,fig=plot({x:[-1.25,1.25],y:[0,1.3],xl:'x',yl:'에너지',xt:[[-1,'−A'],[-r,''],[r,''],[1,'A']],yt:[[1,'E'],[.5,'E/2']],O:false,
@@ -128,7 +138,7 @@ s24:[{st:'효율의 분모 = 흡수한 열만 (방출 구간 제외)',ty:'a c',a
  {st:'등온 $ΔU = 0$ → $Q = W$, 등적 $W = 0$ → $Q = ΔU$',ty:'c'}],
 s25:[{st:'각 열원의 $ΔS = ±Q/T$를 더한다',ty:'b'},
  {st:'두 열원의 $ΔS$ 합 ≥ 0이면 가능',ty:'a b',alt:'효율로 판정: 실제 효율 $W/Q_1$과 카르노 효율 $1 − T_L/T_H$를 비교 — 카르노보다 작으면 가능 ($ΔS$ 합 > 0과 같은 결론).'},
- {st:'작동 기체 $ΔS = 0$, 두 열원의 $Q/T$ 합',ty:'b'},
+ {st:'제1법칙(에너지 장부)과 제2법칙(전체 엔트로피)을 따로 적용',ty:'a b d'},
  {st:'경우의 수 $_nC_k$ → 확률의 비 = 경우의 수의 비',ty:'c',alt:'모두 나열: 입자마다 왼쪽/오른쪽 2가지 → 전체 $2^n$가지를 표로 적어 세기. 입자 수가 적을 때 가장 확실한 검산.'},
  {st:'온도가 일정한 물체: $ΔS = Q/T$ (받는 쪽 +, 주는 쪽 −)',ty:'b'},
  {st:'자유 팽창: $Q = 0$, $W = 0$ → $ΔU = 0$, $ΔS > 0$',ty:'a d'}],

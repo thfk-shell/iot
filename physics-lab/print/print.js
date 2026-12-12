@@ -10,8 +10,8 @@ const seeded=(key,fn)=>{Math.random=mul(hash(key));try{return fn()}finally{Math.
 const gen=(key,fn)=>{for(let i=0;i<80;i++){try{const p=seeded(key+'#'+i,fn);if(p)return p}catch(e){}}throw new Error('문제 생성 실패 '+key)};
 
 /* ---------- 남길 기초 문제 (상급 문제가 이미 쓰는 개념의 기초 문제는 뺀다) ---------- */
-const KEEP={s21:'a0 a2 c1 c2 d1 e0 e1 e2',s22:'b3 c1 c3 d1 d3 e1 e4 f0 f2 g0 g1',s23:'a0 a2 c0 d2 e0 e1 e2',s24:'b0 c1 d1',s25:'a0 a1 c2 d1',
-  s31:'a2 b3 d1 d2 e1 e2',s32:'a0 a1 a2 c1 d2 e0 e2 f0 f2'};
+const KEEP={s21:'a0 a2 c1 c2 d1 e0 e1 e2',s22:'a3 b3 c1 c3 d1 d3 e1 e4 f0 f2 g0 g1',s23:'a0 a2 b2 c0 d2 e0 e1 e2',s24:'b0 c1 d0 d1',s25:'a0 a1 c2 d1',
+  s31:'a1 a2 b3 d1 d2 e1 e2',s32:'a0 a1 a2 c1 d2 e0 e2 f0 f2'};
 /* O/X 문장 모음 → 모든 문장을 한꺼번에 / 현상→답 모음 → 표로 */
 const OXL=new Set('s21e1 s22g1 s23a2 s23e2 s24d1 s25a1 s25d1 s31a2 s32a1 s32e2'.split(' '));
 const PAIR=new Set('s21d1 s21e0 s22g0 s23e0'.split(' '));
@@ -29,12 +29,14 @@ function choicesHTML(p){
   return `<ol class="ch${svg?' svg'+(p.choices.length===4?' two':''):''}">${p.choices.map((c,i)=>`<li><b>${CI[i]}</b>${svg?c:`<span>${T(c)}</span>`}</li>`).join('')}</ol>`}
 function gridQ(p,fill){return `<table class="gq"><tr><th></th>${p.cols.map(c=>`<th>${T(c)}</th>`).join('')}</tr>${p.rows.map((r,i)=>`<tr><th>${T(r)}</th>${p.cols.map((c,j)=>`<td class="${fill?'a':''}">${fill?p.ans[i][j]:''}</td>`).join('')}</tr>`).join('')}</table>`}
 function figHTML(p){if(!p.fig)return '';return `<figure>${/<svg/.test(p.fig)?p.fig:T(p.fig)}</figure>`}
+/* 답 표기: 계산 답은 유효숫자 4자리 정도로 (해설 과정에는 자세한 값이 있다) */
+const ansP=p=>{if(p.k!=='num'||p.at)return ansText(p);const a=Math.abs(p.ans),d=p.d??(a>=1000?0:a>=100?1:a>=10?2:3);return `${f(p.ans,d)} ${p.unit||''}`};
 function solHTML(p,o={}){
   let h=`<div class="sol"><span class="sh">해설</span>`;
   if(o.st)h+=` <b>핵심 전략</b> ${T(o.st)}`;
   h+=`<ol>${(p.steps||[]).map(s=>`<li>${T(s)}</li>`).join('')}</ol>`;
   if(p.k==='grid')h+=gridQ(p,true);
-  h+=`<div class="ans">답: ${p.k==='grid'?'위 표':T(ansText(p))}</div>`;
+  h+=`<div class="ans">답: ${p.k==='grid'?'위 표':T(ansP(p))}</div>`;
   const alt=o.alt||p.alt;if(alt)h+=`<div class="alt"><span class="ah">▷ 다른 풀이</span> ${T(alt)}</div>`;
   return h+'</div>'}
 function probHTML(p,o){
@@ -84,9 +86,14 @@ function simShot(sec,x,i){
     const dt=1/60,n=Math.round((ov.t??2)/dt);for(let k=0;k<n;k++)cfg.step&&cfg.step(S,P,dt);
     const cv=document.createElement('canvas'),dpr=2;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
     const K={...GK};K.acc=K.heat;c.fillStyle=K.bg;c.fillRect(0,0,W,H);cfg.draw(c,W,H,S,P,K);
+    /* 그림 둘레의 빈 여백을 잘라 낸다 (종이 절약) */
+    const img=c.getImageData(0,0,cv.width,cv.height).data,Wp=cv.width,Hp=cv.height;let y0=Hp,y1=0,x0=Wp,x1=0;
+    for(let y=0;y<Hp;y+=2)for(let x=0;x<Wp;x+=2){const k=(y*Wp+x)*4;if(img[k]<235||img[k+1]<235||img[k+2]<235){if(y<y0)y0=y;if(y>y1)y1=y;if(x<x0)x0=x;if(x>x1)x1=x}}
+    const pad=10;y0=Math.max(0,y0-pad);y1=Math.min(Hp,y1+pad);x0=Math.max(0,x0-pad);x1=Math.min(Wp,x1+pad);
+    const cv2=document.createElement('canvas');cv2.width=x1-x0;cv2.height=y1-y0;cv2.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);
     const ro=cfg.ro?cfg.ro(S,P):[],say=cfg.say?cfg.say(S,P):'';
     const set=(cfg.ctl||[]).map(ct=>{const v=P[ct.id];if(ct.show&&!ct.show(P))return '';if(ct.opts){const o=ct.opts.find(o=>String(o[0])===String(v));return o?`${ct.l}: ${o[1]}`:''}return `${ct.l} ${ct.fmt?ct.fmt(v,P):f(v,3)+(ct.u?' '+ct.u:'')}`}).filter(Boolean);
-    return {img:cv.toDataURL('image/png'),ro,say,set}})}
+    return {img:cv2.toDataURL('image/png'),w:(x1-x0)/2,ro,say,set}})}
 
 /* ---------- 단원 하나 ---------- */
 function unitHTML(s){
@@ -105,11 +112,12 @@ function unitHTML(s){
   /* 개념 · 공식 */
   h+=`<h2>개념 정리</h2><div class="concept">${T(s.concept)}</div>`;
   h+=`<div class="box fm"><span class="lb">공식</span><table class="ft">${s.formulas.map(([n,e,d])=>`<tr><td class="n">${n}</td><td class="e">${T(e)}${d?`<span class="d">${T(d)}</span>`:''}</td></tr>`).join('')}</table></div>`;
+  if(window.PRINT_EXTRA&&PRINT_EXTRA[s.id])h+=`<div class="box cmpb"><span class="lb">한눈에 비교</span>${T(PRINT_EXTRA[s.id]())}</div>`;
   h+=`<h2>빈칸 확인 <small>답은 문장 끝 →</small></h2><ol class="blanks">${s.blanks.map(b=>{const a=[];const q=b.replace(/\{\{([^}]+)\}\}/g,(_,x)=>{a.push(x);return `<span class="bl" style="min-width:${Math.max(2.4,x.length*1.05+.6)}em"></span>`});return `<li>${T(q)} <span class="ba">${T(a.join(', '))}</span></li>`}).join('')}</ol>`;
   /* 실험 */
   h+=`<h2>실험 정리 <small>웹 실험 장면 + 예상 질문</small></h2>`;
   s.sims.forEach((x,i)=>{const r=simShot(s,x,i);
-    h+=`<div class="sim"><h3>실험 ${i+1}. ${x.t}</h3><p class="cap" style="margin:0 0 .6mm">${T(x.d)}</p><img src="${r.img}" alt="${x.t}">`+
+    h+=`<div class="sim"><h3>실험 ${i+1}. ${x.t}</h3><p class="cap" style="margin:0 0 .6mm">${T(x.d)}</p><img src="${r.img}" alt="${x.t}" style="width:${Math.min(100,r.w/540*100*1.04).toFixed(1)}%">`+
       (r.set.length?`<p class="ro">조건: ${r.set.map(T).join(' · ')}${r.ro.length?' | 측정: '+r.ro.map(([k,v])=>`${k} ${v}`).map(T).join(' · '):''}</p>`:r.ro.length?`<p class="ro">측정: ${r.ro.map(([k,v])=>T(`${k} ${v}`)).join(' · ')}</p>`:'')+
       (r.say?`<p class="cap"><b>관찰</b> ${T(r.say)}</p>`:'')+`</div>`;
     if((x.poe||[]).length)h+=`<ol class="poe">${x.poe.map(q=>`<li><b>예상</b> ${T(q.q)}<span class="o">${q.o.map((o,j)=>`<span>${CI[j]} ${T(o)}</span>`).join('')}</span><div class="sol" style="margin-top:.4mm">답 ${CI[q.a]} — ${T(q.why)}</div></li>`).join('')}</ol>`});
@@ -127,7 +135,7 @@ function unitHTML(s){
   /* 상급 */
   h+=`<h2>상급 문제 <small>모의고사 상급 · 기말 고난도 수준 — 문제마다 푸는 방법이 다르다</small></h2>`;
   ex.forEach((it,k)=>{const p=gen(s.id+'X'+k,()=>it.g()),m=meta[k]||{};
-    h+=probHTML(p,{n:'상'+(k+1),ex:true,head:`<span>${it.t}</span>`,tags:['권장 '+it.tm+'분'],st:m.st,alt:m.alt})});
+    h+=probHTML(p,{n:'상'+(k+1),ex:true,head:`<span>${it.t}</span>`,tags:['권장 '+it.tm+'분','유형 '+(m.ty||'').split(' ').map(c=>s.types.findIndex(t=>t.id===c)+1).join('·')],st:m.st,alt:m.alt})});
   /* 서술형 */
   if((s.essay||[]).length){h+=`<h2>서술형</h2>`;s.essay.forEach((e,i)=>{h+=`<div class="es"><p class="q">서술 ${i+1}. ${T(e.q)}</p><div class="sol"><span class="sh">모범 답안</span> ${T(e.model)}<div class="keys">핵심어 ${e.keys.map(k=>`<span>${k}</span>`).join('')}</div></div></div>`})}
   return h+`</div></section>`}
@@ -137,6 +145,12 @@ function summaryHTML(){
   let h=`<section class="unit sum" id="u-sum"><div class="uh"><span class="no">총정리</span><span class="tt">시험 직전 공식 · 주의<span class="mk">@@U:sum@@</span></span><span class="pg">전 단원</span></div><div class="cols">`;
   LAB.secs.forEach(s=>{h+=`<h2>${s.no} ${s.title}</h2><div class="box fm"><span class="lb">공식</span><table class="ft">${s.formulas.map(([n,e,d])=>`<tr><td class="n">${n}</td><td class="e">${T(e)}${d?`<span class="d">${T(d)}</span>`:''}</td></tr>`).join('')}</table></div>`;
     const tr=s.types.filter(t=>t.trap);if(tr.length)h+=`<div class="box trap"><span class="lb">⚠ 자주 하는 실수</span><ul class="tr">${tr.map(t=>`<li><b>${t.name}</b> — ${T(t.trap)}</li>`).join('')}</ul></div>`});
+  if(window.PRINT_FINAL)h+=T(PRINT_FINAL());
+  /* 상급 문제 핵심 전략 색인 */
+  const X=window.PRINT_X;
+  h+=`<h2>상급 문제 핵심 전략 모음 <span style="font-weight:400;font-size:7pt">— 전략만 보고 풀이 방향 떠올리기</span></h2>`;
+  LAB.secs.forEach(s=>{const ex=(LAB.ex[s.id]||[]).map((it,k)=>(X.REP[s.id]||{})[k]||it),meta=X.M[s.id]||[];
+    h+=`<div class="box idx"><span class="lb">${s.no} ${s.title}</span><ol class="tr">${ex.map((it,k)=>`<li><b>상${k+1}</b> ${T(it.t)} — ${T((meta[k]||{}).st||'')}</li>`).join('')}</ol></div>`});
   return h+`</div></section>`}
 
 /* ---------- 표지 · 목차 ---------- */
