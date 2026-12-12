@@ -20,87 +20,109 @@ body{font-family:'PD','Pretendard','WenQuanYi Zen Hei',sans-serif;color:#111;-we
 .phead b{font-weight:800;color:#111;font-size:7.2pt}
 .phead .sp{flex:1}
 .phead .pn{font-weight:800;color:#111}
-.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,1fr);gap:2mm;min-height:0}
-/* ---------- problem box ---------- */
-.pb{border:.35mm solid #222;border-radius:1.6mm;padding:1.3mm 1.8mm 1.2mm;overflow:hidden;font-size:var(--fs,7.3pt);line-height:1.3;position:relative;min-height:0;background:#fff;word-break:keep-all;overflow-wrap:anywhere}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(12,1fr);gap:2mm;min-height:0}
+/* ---------- problem box (흑백 인쇄 기준: 색이 없어도 라벨·테두리·선 모양으로 구분) ---------- */
+.pb{border:.3mm solid #222;border-radius:1mm;padding:1mm 1.5mm .9mm;overflow:hidden;font-size:var(--fs,7.3pt);line-height:1.3;position:relative;min-height:0;background:#fff;word-break:keep-all;overflow-wrap:anywhere}
 .pb.u1{--uc:var(--u1)}.pb.u2{--uc:var(--u2)}.pb.u3{--uc:var(--u3)}
-.hd{display:flex;align-items:center;gap:1.3mm;margin:-.2mm -.6mm .8mm;padding:.5mm 1.2mm;border-radius:1mm;background:var(--uc);color:#fff;font-size:.95em;line-height:1.25}
-.hd .no{font-weight:800;font-size:1.32em;letter-spacing:-.02em}
-.hd .src{font-weight:600;opacity:.95}
-.hd .st{color:#ffe14d;font-size:1.05em;letter-spacing:-.08em}
-.hd .lv{opacity:.9;font-size:.9em;letter-spacing:-.1em}
+.hd{display:flex;align-items:center;gap:1.2mm;margin:0 0 .7mm;padding:0 0 .35mm;border-bottom:.45mm solid #111;font-size:.95em;line-height:1.25}
+.hd .no{font-weight:800;font-size:1.25em;letter-spacing:-.02em;background:#111;color:#fff;border-radius:.6mm;padding:0 1mm}
+.ws .hd .no{box-shadow:0 0 0 .3mm #fff,0 0 0 .55mm #111}
+.hd .src{font-weight:700;color:#222}
+.hd .st{font-size:1em;letter-spacing:-.08em;color:#111}
+.hd .lv{font-size:.85em;letter-spacing:-.1em;color:#444}
+.hd .cr{margin-left:auto;font-weight:800;border:.25mm solid #111;border-radius:.6mm;padding:0 .8mm;font-size:.88em;white-space:nowrap;color:#111}
 .hd .no,.hd .st,.hd .lv{white-space:nowrap;flex:none}
 .hd .src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hd .cr{margin-left:auto;font-weight:800;background:#fff;color:var(--uc);border-radius:.8mm;padding:0 .9mm;font-size:.92em;white-space:nowrap}
-.ws .hd{background:linear-gradient(90deg,var(--uw),var(--uc) 85%)}
-.tags{font-size:.86em;color:#555;margin:0 0 .5mm}
-.q{margin:0 0 .6mm}
+.q{margin:0 0 .5mm}
 .q p{margin:0 0 .3mm}
-.q .box{border:.25mm solid #999;padding:.4mm 1mm;margin:.4mm 0;border-radius:.6mm}
+.q .box{border:.25mm solid #777;padding:.4mm 1mm;margin:.4mm 0;border-radius:.6mm}
 .ch{display:flex;flex-wrap:wrap;gap:0 2.6mm;margin:.2mm 0 .4mm}
-.ans{display:inline-block;border:.5mm solid var(--red);color:var(--red);font-weight:800;border-radius:1mm;padding:.1mm 1.2mm;margin:.2mm 0 .6mm;background:#fff5f6}
-.ans .k{font-size:.8em;margin-right:1mm;letter-spacing:.05em}
-.first{background:var(--hl);border-left:1mm solid #e3b400;padding:.4mm 1.2mm;margin:0 0 .7mm;border-radius:.5mm}
-.lbl{font-weight:800;margin-right:.9mm;white-space:nowrap}
-.figw{float:right;width:var(--fw,44%);margin:0 0 .6mm 1.6mm;text-align:center}
-.figw svg{display:block;width:100%;height:auto;border:.25mm solid #ddd;border-radius:1mm;background:#fff}
-.figw .row{display:flex;gap:.8mm;margin-top:.8mm}
+.ans{display:inline-block;border:.85mm double #111;font-weight:800;border-radius:.6mm;padding:0 1.1mm;margin:.2mm 0 .5mm;color:var(--red)}
+.ans .k{font-size:.8em;margin-right:1mm;color:#111}
+.lbl{font-weight:800;margin-right:.9mm;white-space:nowrap;font-size:.86em;border:.25mm solid #111;border-radius:.5mm;padding:0 .6mm;color:#111;vertical-align:.05em}
+.first{border-left:1.1mm solid #111;padding:.1mm 0 .1mm 1.2mm;margin:0 0 .6mm;font-weight:600}
+.first .lbl{background:#111;color:#fff}
+.figw{float:right;width:var(--fw,44%);margin:0 0 .5mm 1.4mm;text-align:center}
+.figw svg{display:block;width:100%;height:auto;border:.2mm solid #bbb;border-radius:.6mm;background:#fff}
+.figw .row{display:flex;gap:.7mm;margin-top:.7mm}
 .figw .row>div{flex:1;min-width:0}
-.figw .vl{font-size:.74em;color:#555;line-height:1.15;margin-top:.2mm}
-.figw .cap{font-size:.8em;color:#333;line-height:1.2;margin-top:.4mm;text-align:left}
-.given{font-size:.94em;margin:0 0 .6mm;color:#222}
-.given .lbl{color:var(--uc)}
-.draw{border:.3mm dashed var(--blue);border-radius:.8mm;padding:.4mm 1.1mm;margin:0 0 .7mm;font-size:.95em}
-.draw .lbl{color:var(--blue)}
+.figw .vl{font-size:.74em;color:#444;line-height:1.15;margin-top:.2mm}
+.figw .cap{font-size:.8em;color:#222;line-height:1.2;margin-top:.3mm;text-align:left}
+.given{font-size:.94em;margin:0 0 .5mm}
+.draw{border:.3mm dashed #333;border-radius:.6mm;padding:.3mm 1mm;margin:0 0 .6mm;font-size:.95em}
 .draw ol{margin:0;padding:0;list-style:none;counter-reset:d;display:inline}
 .draw li{display:inline;counter-increment:d}
-.draw li::before{content:counter(d);display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;text-align:center;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:.8em;margin:0 .5mm 0 .8mm;vertical-align:.08em}
+.draw li::before{content:counter(d) ')';font-weight:800;margin:0 .4mm 0 .8mm}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s}
-.steps>li{counter-increment:s;margin:0 0 .45mm;padding-left:4.2mm;position:relative}
-.steps>li::before{content:counter(s);position:absolute;left:0;top:.05em;width:3.3mm;height:3.3mm;line-height:3.3mm;text-align:center;border-radius:.7mm;background:var(--uc);color:#fff;font-weight:800;font-size:.85em}
-.steps .t{font-weight:800;color:var(--uc);margin-right:.8mm}
+.steps>li{counter-increment:s;margin:0 0 .4mm;padding-left:4mm;position:relative}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:.05em;width:2.9mm;height:2.9mm;line-height:2.75mm;text-align:center;border-radius:50%;border:.25mm solid #111;font-weight:800;font-size:.8em}
+.steps .t{font-weight:800;margin-right:.8mm;text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.4mm}
 .steps p{display:inline;margin:0}
 .steps p+p::before{content:' '}
-.why{display:block;color:#444;font-size:.92em;margin-top:.1mm;padding-left:1mm;border-left:.4mm solid #bbb}
-.why::before{content:'왜? ';font-weight:800;color:#777}
+.why{display:block;color:#333;font-size:.92em;margin-top:.1mm;padding-left:1mm;border-left:.35mm solid #999}
+.why::before{content:'왜? ';font-weight:800}
 .katex{font-size:1.06em}
 .katex-display{margin:.15em 0 .15em .6em;text-align:left;display:flow-root!important}
 .katex-display>.katex{text-align:left}
-.tip{margin:.35mm 0 0;padding:.25mm 1mm;border-radius:.6mm;font-size:.95em}
-.tip.easy{background:#e7f7ee;border-left:1mm solid #1a9a5a}
-.tip.trap{background:#ffecec;border-left:1mm solid var(--red)}
-.tip.vary{background:#eef2ff;border-left:1mm solid var(--blue)}
-.tip.con{background:#f4f4f4;border-left:1mm solid #888;font-size:.9em}
+.tip{margin:.3mm 0 0;font-size:.95em}
+.tip.trap{border:.3mm dashed #111;border-radius:.6mm;padding:.2mm .8mm}
+.tip.trap .lbl{background:#111;color:#fff}
+.tip.con{border-top:.25mm solid #888;padding-top:.3mm;font-size:.9em}
+.tip.con .cc{font-weight:800}
 .tip.con .cn{font-weight:800}
-.tip.con .cc{font-weight:800;color:var(--uc)}
 .first,.draw,.tip{display:flow-root}
-.pad{clear:both;margin-top:1mm;border-top:.3mm dashed #aaa;background:repeating-linear-gradient(180deg,transparent 0 5.2mm,#ddd 5.2mm 5.45mm);font-size:6.3pt;color:#999;padding-top:.3mm}
-.memo{border:.35mm dashed #999;border-radius:1.6mm;padding:1.5mm 2mm;color:#888;font-size:7pt;background:repeating-linear-gradient(0deg,#fff 0 4.6mm,#eee 4.6mm 4.85mm)}
-/* ---------- cover / concept pages ---------- */
-.cover h1{font-size:22pt;margin:6mm 0 1mm;letter-spacing:-.03em}
-.cover .sub{font-size:10pt;color:#444;margin-bottom:4mm}
-.cv{font-size:8.6pt;line-height:1.45}
-.cv h2{font-size:11pt;margin:3.5mm 0 1.2mm;padding:.6mm 2mm;background:#111;color:#fff;border-radius:1mm}
+/* ---------- 앞부분 ---------- */
+.cv{font-size:7.6pt;line-height:1.38}
+.cv h1{font-size:15pt;margin:0 0 1.2mm;letter-spacing:-.03em}
+.cv h1 small{font-size:7.6pt;font-weight:600;color:#333;letter-spacing:0;margin-left:2mm}
+.cv h2{font-size:9pt;margin:2mm 0 .8mm;padding:0 0 .3mm;border-bottom:.45mm solid #111}
 .cv table{border-collapse:collapse;width:100%}
-.cv td,.cv th{border:.3mm solid #999;padding:.8mm 1.5mm;vertical-align:top;text-align:left}
-.cv th{background:#eee}
-.leg{display:flex;flex-wrap:wrap;gap:2mm 5mm}
-.leg span{display:inline-flex;align-items:center;gap:1.5mm}
-.cpage{columns:2;column-gap:4mm;column-fill:auto;height:100%;font-size:var(--cfs,7.4pt);line-height:1.32}
-.cu{break-inside:avoid;font-weight:800;color:#fff;padding:.6mm 2mm;border-radius:1mm;margin:0 0 1mm;font-size:1.15em}
-.ci{break-inside:avoid;border:.3mm solid #bbb;border-radius:1mm;padding:.8mm 1.4mm;margin:0 0 1.1mm}
-.ci .h{display:flex;gap:1.5mm;align-items:baseline}
-.ci .code{font-weight:800;color:#fff;border-radius:.7mm;padding:0 1mm;font-size:.95em}
+.cv td,.cv th{border:.25mm solid #777;padding:.5mm 1.2mm;vertical-align:top;text-align:left}
+.cv th{width:15mm;white-space:nowrap;font-weight:800}
+.cv .lg{display:inline-flex;align-items:center;gap:1mm;margin-right:3mm;white-space:nowrap}
+.cv .ans{margin:0}
+.cv .lbl{font-size:.9em}
+.stuck{columns:2;column-gap:3mm;font-size:.97em;line-height:1.36}
+.stuck .blk{border:.3mm solid #222;border-radius:1mm;padding:.8mm 1.4mm;margin:0 0 1.5mm;break-inside:avoid}
+.stuck .blk h3{margin:0 0 .5mm;font-size:1.13em;color:#111!important}
+.stuck ol{margin:0;padding-left:4.2mm}
+.stuck li{margin:0 0 .3mm}
+.stuck .cc{font-weight:800;font-size:.88em;border:.2mm solid #555;border-radius:.4mm;padding:0 .4mm}
+.cpage{columns:2;column-gap:3.5mm;column-fill:auto;flex:1;min-height:0;font-size:7.3pt;line-height:1.3}
+.cu{break-inside:avoid;break-after:avoid;font-weight:800;color:#fff;background:#111;padding:.3mm 1.5mm;border-radius:.6mm;margin:0 0 .8mm;font-size:1.1em}
+.ci{break-inside:avoid;border:.25mm solid #888;border-radius:.6mm;padding:.5mm 1.2mm;margin:0 0 .8mm}
+.ci .h{display:flex;gap:1.2mm;align-items:baseline}
+.ci .code,.drill .code{font-weight:800;color:#fff;background:#111;border-radius:.5mm;padding:0 .8mm;font-size:.92em}
 .ci .nm{font-weight:800;font-size:1.05em}
-.ci .f{margin:.3mm 0}
-.ci .rf{font-size:.9em;color:#333;border-top:.25mm dotted #aaa;padding-top:.3mm}
-.ci .rf b{color:#000}
-.stuck{font-size:8pt;line-height:1.4}
-.stuck .blk{border:.4mm solid #222;border-radius:1.5mm;padding:1.5mm 2.2mm;margin:0 0 2.2mm;break-inside:avoid}
-.stuck .blk h3{margin:0 0 1mm;font-size:10pt}
-.stuck ol{margin:0;padding-left:5mm}
-.stuck li{margin:0 0 .6mm}
-.stuck .cc{font-weight:800;color:#555;font-size:.9em}
+.ci .pg{margin-left:auto;font-size:.85em;color:#333;border:.2mm solid #888;border-radius:.4mm;padding:0 .5mm}
+.ci .f{margin:.2mm 0}
+.ci .rf{font-size:.88em;color:#222;border-top:.2mm dotted #888;padding-top:.2mm}
+.ci .cfig{float:right;width:38%;margin:0 0 .3mm 1mm}
+.ci .cfig svg{width:100%;height:auto;display:block}
+.drillpg{flex:1;display:flex;flex-direction:column;min-height:0}
+.drill{columns:2;column-gap:3.5mm;font-size:1em;line-height:1.35}
+.db{break-inside:avoid;border:.25mm solid #888;border-radius:.6mm;padding:.6mm 1.3mm;margin:0 0 1.4mm}
+.dh{font-weight:800;margin-bottom:.3mm;display:flex;gap:1.2mm;align-items:baseline}
+.db ol{margin:0;padding-left:4mm}
+.db li{margin:0 0 .6mm}
+.dl{display:block;text-align:right;margin-top:.2mm}
+.dl i{display:inline-block;width:15mm;border-bottom:.25mm solid #111;margin:0 2mm 0 .8mm;height:3.6mm;vertical-align:bottom}
+.dans{margin-top:auto;border-top:.45mm solid #111;padding-top:.6mm;columns:2;column-gap:3.5mm;font-size:.86em;line-height:1.3}
+.dah{font-weight:800;column-span:all;margin-bottom:.4mm}
+.dans p{margin:0 0 .3mm;break-inside:avoid}
+.dans p span{color:#333}
+.keypg{font-size:6.9pt;line-height:1.28}
+.keypg .kn{margin:0 0 .8mm}
+.key{columns:3;column-gap:3mm}
+.kh{break-inside:avoid;break-after:avoid;font-weight:800;background:#111;color:#fff;padding:.1mm 1.2mm;border-radius:.5mm;margin:.9mm 0 .3mm}
+.kh small{font-weight:600;font-size:.85em;opacity:.9}
+.kc{display:flex;gap:1mm;align-items:baseline;break-inside:avoid;border-bottom:.2mm dotted #999;padding:.2mm 0}
+.kc>b{min-width:4mm;flex:none;white-space:nowrap}
+.kc .ka{flex:1;min-width:0}
+.kc.out{background:#ededed}
+.kc .ko{font-size:.88em;font-weight:700;white-space:nowrap}
+.kc .cb{flex:none;display:flex;gap:.4mm}
+.kc .cb i{font-style:normal;width:3mm;height:3mm;border:.2mm solid #555;font-size:.7em;line-height:3mm;text-align:center;color:#aaa}
 </style>
 </head>
 <body>
@@ -123,6 +145,7 @@ G.hypV=(cx,cy,a,b,s,m)=>T(80,t=>{const u=-m+2*m*t;return[cx+a*Math.sinh(u),cy+s*
 <script src="../src/ws4567.js"></script>
 <script src="../src/tb3.js"></script>
 <script src="extra.js"></script>
+<script src="drill.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
@@ -133,7 +156,7 @@ const XT=window.XTRA,CON=window.CONCEPTS,CBY={};CON.forEach(c=>CBY[c[0]]=c);
 /* ---------- sets & parts ---------- */
 const SET={
  t11:['Ⅰ-1 포물선 중단원','p.24~25','포',1],t12:['Ⅰ-2 타원 중단원','p.40~41','타',1],t13:['Ⅰ-3 쌍곡선 중단원','p.60~61','쌍',1],t1d:['Ⅰ 대단원 평가','p.66~67','Ⅰ대',1],
- ws1:['학습지 (1) 이차곡선','','학1-',1],ws2:['학습지 (2) 평가원·수능','','학2-',1],ws3:['학습지 (3) 접선','','학3-',1],
+ ws1:['학습지 (1) 이차곡선','','학1-',1],ws2:['학습지 (2) 평가원·수능','번호 뒤 수 = 26 수능, 없으면 26 9월 평가원','학2-',1],ws3:['학습지 (3) 접선','','학3-',1],
  t21:['Ⅱ-1 공간도형 중단원','p.88~89','Ⅱ1-',2],t22:['Ⅱ-2 공간좌표 중단원','p.106~107','Ⅱ2-',2],t2d:['Ⅱ 대단원 평가','p.112~113','Ⅱ대',2],
  ws4:['학습지 (4) 공간도형','','학4-',2],ws5:['학습지 (5) 공간좌표','','학5-',2],
  t31:['Ⅲ-1 벡터의 연산 중단원','p.130~131','Ⅲ1-',3],t32:['Ⅲ-2 성분과 내적 중단원','p.152~153','Ⅲ2-',3],t33:['Ⅲ-3 도형의 방정식 중단원','p.172~173','Ⅲ3-',3],t3d:['Ⅲ 대단원 평가','p.177~179','Ⅲ대',3],
@@ -143,11 +166,19 @@ const PARTS=[
  ['Ⅱ 공간도형과 공간좌표',['t21','t22','t2d','ws4','ws5']],
  ['Ⅲ 벡터',['t31','t32','t33','t3d','ws6']],
  ['실전 — 25년 11월 수능 (학습지 7)',['ws7']]];
-const short=p=>SET[p.set][2]+p.no;
+const isSN=p=>/class="src">[^<]*수능/.test(p.q);
+const noT=p=>p.no+(p.set==='ws2'&&isSN(p)?'수':'');
+const short=p=>SET[p.set][2]+noT(p);
 const isWS=p=>p.set.startsWith('ws');
 const stars=p=>isWS(p)?'★★★':p.lv>=2?'★★':'★';
+/* ---------- 기초 문제 중 고난도 문제와 겹치는 것 빼기 ---------- */
+const codesOf=p=>(XT[p.id]&&XT[p.id].c?XT[p.id].c.split(' '):[]);
+const HARD=G.P.filter(p=>isWS(p)||p.lv>=2);
+const SAME={};G.P.filter(p=>!isWS(p)&&!(p.lv>=2)).forEach(p=>{const cs=codesOf(p),tg=p.tags||[];
+ const h=HARD.find(h=>cs.length&&cs.every(c=>codesOf(h).includes(c))&&tg.some(t=>(h.tags||[]).includes(t)));if(h)SAME[p.id]=h});
+const IN=p=>!SAME[p.id];
 /* ---------- concept → problem refs ---------- */
-const REF={};G.P.forEach(p=>{const x=XT[p.id];if(!x)return;x.c.split(' ').forEach(c=>{(REF[c]=REF[c]||[]).push(p)})});
+const REF={};G.P.filter(IN).forEach(p=>{const x=XT[p.id];if(!x)return;x.c.split(' ').forEach(c=>{(REF[c]=REF[c]||[]).push(p)})});
 /* ---------- static figure ---------- */
 const OFF={n:[0,-14],s:[0,22],e:[16,5],w:[-16,5],ne:[12,-10],nw:[-12,-10],se:[12,20],sw:[-12,20]};
 let clipN=0;
@@ -163,12 +194,14 @@ function fig(f,o){
  else{k=Math.min(W,H)/2/(rad*1.12);pr=v=>{v=P(v);const x=v[0]-ctr[0],y=v[1]-ctr[1],z=v[2]-ctr[2];const x1=x*Math.cos(yaw)-y*Math.sin(yaw),y1=x*Math.sin(yaw)+y*Math.cos(yaw);return[W/2+x1*k,H/2-(z*Math.cos(pit)+y1*Math.sin(pit))*k]}}
  const pts=a=>a.map(v=>pr(v).map(n=>n.toFixed(1)).join(',')).join(' ');
  const lw=n=>(n*sc).toFixed(2);
- const stl={e:`stroke:#111;stroke-width:${lw(1.9)}`,e2:`stroke:#777;stroke-width:${lw(1.4)}`,h:`stroke:#111;stroke-width:${lw(1.4)};stroke-dasharray:${lw(5)} ${lw(4)};opacity:.65`,k:`stroke:#d3172a;stroke-width:${lw(3)}`,a:`stroke:#1d5bd1;stroke-width:${lw(1.8)};stroke-dasharray:${lw(6)} ${lw(4)}`,c:`stroke:#1d5bd1;stroke-width:${lw(2.4)}`,ax:`stroke:#999;stroke-width:${lw(1)}`};
- const fill={pl:'fill:rgba(0,0,0,.05);stroke:#888;stroke-opacity:.6',pl2:'fill:rgba(29,91,209,.08);stroke:#888;stroke-opacity:.6',fa:'fill:rgba(29,91,209,.16);stroke:none',fb:'fill:rgba(211,23,42,.13);stroke:none'};
- let s='';const cid='c'+(++clipN);
+ const stl={e:`stroke:#111;stroke-width:${lw(1.9)}`,e2:`stroke:#666;stroke-width:${lw(1.3)}`,h:`stroke:#111;stroke-width:${lw(1.2)};stroke-dasharray:${lw(2.6)} ${lw(2.6)};opacity:.75`,k:`stroke:#d3172a;stroke-width:${lw(3.6)}`,a:`stroke:#1d5bd1;stroke-width:${lw(1.6)};stroke-dasharray:${lw(8)} ${lw(4)}`,c:`stroke:#1d5bd1;stroke-width:${lw(2.1)};stroke-dasharray:${lw(10)} ${lw(3)} ${lw(1.6)} ${lw(3)}`,ax:`stroke:#999;stroke-width:${lw(1)}`};
+ const hid='h'+(clipN+1);
+ const fill={pl:'fill:rgba(0,0,0,.035);stroke:#888;stroke-opacity:.6',pl2:`fill:url(#${hid}d);stroke:#888;stroke-opacity:.6`,fa:`fill:url(#${hid}a);stroke:none`,fb:`fill:url(#${hid}b);stroke:none`};
+ const pat=`<defs><pattern id="${hid}a" width="${lw(6)}" height="${lw(6)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${lw(6)}" height="${lw(6)}" fill="rgba(29,91,209,.06)"/><line x1="0" y1="0" x2="0" y2="${lw(6)}" stroke="#1d5bd1" stroke-width="${lw(.9)}" stroke-opacity=".75"/></pattern><pattern id="${hid}b" width="${lw(5)}" height="${lw(5)}" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="${lw(5)}" stroke="#d3172a" stroke-width="${lw(.9)}" stroke-opacity=".8"/><line x1="0" y1="0" x2="${lw(5)}" y2="0" stroke="#d3172a" stroke-width="${lw(.9)}" stroke-opacity=".8"/></pattern><pattern id="${hid}d" width="${lw(5)}" height="${lw(5)}" patternUnits="userSpaceOnUse"><circle cx="${lw(2.5)}" cy="${lw(2.5)}" r="${lw(.7)}" fill="#555"/></pattern></defs>`;
+ let s=pat;const cid='c'+(++clipN);
  if(flat){const a=pr([bx[0],bx[2]]),b=pr([bx[1],bx[3]]);s+=`<defs><clipPath id="${cid}"><rect x="${a[0]}" y="${b[1]}" width="${b[0]-a[0]}" height="${a[1]-b[1]}"/></clipPath></defs><g clip-path="url(#${cid})">`;
   if(f.axes!==false){const x0=pr([bx[0],0]),x1=pr([bx[1],0]),y0=pr([0,bx[2]]),y1=pr([0,bx[3]]);s+=`<line x1="${x0[0]}" y1="${x0[1]}" x2="${x1[0]}" y2="${x1[1]}" style="${stl.ax}"/><line x1="${y0[0]}" y1="${y0[1]}" x2="${y1[0]}" y2="${y1[1]}" style="${stl.ax}"/>`}}
- (f.sph||[]).forEach(q=>{const c=pr(q.c);s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${q.r*k}" style="fill:rgba(29,91,209,.08);stroke:#888;stroke-width:${lw(1.2)}"/>`});
+ (f.sph||[]).forEach(q=>{const c=pr(q.c);s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${q.r*k}" style="fill:none;stroke:#555;stroke-width:${lw(1.3)}"/>`});
  (f.poly||[]).forEach(q=>{s+=`<polygon points="${pts(q[0])}" style="${fill[q[1]]};stroke-width:${lw(.9)}"/>`});
  (f.circ||[]).forEach(c=>{const n=c.n||[0,0,1],u=Math.abs(n[2])>.9?[1,0,0]:[0,0,1];const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];let e1=cr(n,u);const l=Math.hypot(...e1);e1=e1.map(x=>x/l);const e2=cr(n,e1);
   const ring=Array.from({length:73},(_,i)=>{const t=i/72*2*Math.PI;return[0,1,2].map(j=>c.c[j]+c.r*(Math.cos(t)*e1[j]+Math.sin(t)*e2[j]))});s+=`<polyline points="${pts(ring)}" fill="none" style="${stl[c.s]}"/>`});
@@ -197,44 +230,46 @@ function boxHTML(p){
  const x=XT[p.id]||{c:''},s=SET[p.set];
  const first=p.first||x.first||(p.hints&&p.hints[0])||'';
  const codes=x.c?x.c.split(' '):[];
- let h=`<div class="hd"><span class="no">${esc(short(p))}</span><span class="src">${esc(s[0])} ${esc(p.no)}번</span><span class="st">${stars(p)}</span><span class="lv">${'●'.repeat(p.lv)+'○'.repeat(3-p.lv)}</span><span class="cr">${codes.join(' ')}</span></div>`;
+ let h=`<div class="hd"><span class="no">${esc(short(p))}</span><span class="src">${esc(s[0])} ${esc(p.no)}번${p.set==='ws2'?' ('+(isSN(p)?'26 수능':'26 9월')+')':''}</span><span class="st">${stars(p)}</span><span class="lv">${'●'.repeat(p.lv)+'○'.repeat(3-p.lv)}</span><span class="cr">${codes.join(' ')}</span></div>`;
  h+=figBlock(p);
  h+=`<div class="q">${p.q}</div>`;
  if(p.ch)h+=`<div class="ch">${p.ch.map((c,i)=>`<span>${'①②③④⑤'[i]} ${c}</span>`).join('')}</div>`;
  h+=`<div class="ans"><span class="k">정답</span>${p.ans}</div>`;
- if(first)h+=`<div class="first"><span class="lbl">🔑 첫 수</span>${first}</div>`;
+ if(first)h+=`<div class="first"><span class="lbl">첫 수</span>${first}</div>`;
  const draw=p.draw||x.draw;
- if(draw)h+=`<div class="draw"><span class="lbl">✎ 공들여 그리는 순서</span><ol>${draw.map(d=>`<li>${d}</li>`).join('')}</ol></div>`;
+ if(draw)h+=`<div class="draw"><span class="lbl">그리는 순서</span><ol>${draw.map(d=>`<li>${d}</li>`).join('')}</ol></div>`;
  if(p.given&&p.given.length)h+=`<div class="given"><span class="lbl">조건</span>${p.given.join(' · ')}${p.find?` <span class="lbl" style="margin-left:1mm">구할 것</span>${p.find}`:''}</div>`;
  h+=`<ol class="steps">${p.steps.map(t=>`<li><span class="t">${t[0]}</span>${t[1]}</li>`).join('')}</ol>`;
- if(x.easy)h+=`<div class="tip easy"><span class="lbl">⚡ 쉽게</span>${x.easy}</div>`;
- if(p.trap)h+=`<div class="tip trap"><span class="lbl">⚠ 함정</span>${p.trap}</div>`;
- if(p.vary)h+=`<div class="tip vary"><span class="lbl">↻ 선생님이 바꾼다면</span>${p.vary}</div>`;
+ if(x.easy)h+=`<div class="tip easy"><span class="lbl">쉽게</span>${x.easy}</div>`;
+ if(p.trap)h+=`<div class="tip trap"><span class="lbl">함정</span>${p.trap}</div>`;
+ if(p.vary)h+=`<div class="tip vary"><span class="lbl">변형</span>${p.vary}</div>`;
  const cons=codes.map(c=>CBY[c]).filter(Boolean);
- if(cons.length)h+=`<div class="tip con"><span class="lbl">📌 공식</span>${cons.map(c=>`<span class="cc">${c[0]}</span> <span class="cn">${c[2]}</span>: ${c[3]}`).join(' &nbsp;')}</div>`;
+ const same=G.P.filter(q=>SAME[q.id]===p);
+ if(same.length)h+=`<div class="tip"><span class="lbl">기초</span>교과서 ${same.map(q=>esc(short(q))).join(' · ')}도 이 풀이와 같은 유형 (정답은 p.5)</div>`;
+ if(cons.length)h+=`<div class="tip con"><span class="lbl">공식</span>${cons.map(c=>`<span class="cc">${c[0]}</span> <span class="cn">${c[2]}</span>: ${c[3]}`).join(' &nbsp;')}</div>`;
  return h;
 }
 const opts={delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false};
 /* ---------- geometry (mm) ---------- */
-const MM=96/25.4,GW=198,GH=297-5.5-5-4.2-1.6,GAP=2,CW=(GW-GAP)/2,RH=(GH-5*GAP)/6;
+const MM=96/25.4,GW=198,GH=297-5.5-5-4.2-1.6,GAP=2,CW=(GW-GAP)/2,RH=(GH-11*GAP)/12;
 const dims=(w,r)=>[w===2?GW:CW,r*RH+(r-1)*GAP];
 const meas=document.getElementById('meas');
-const FS0=7.1,FSMIN=6.1,FSMAX=9.4;
+const FS0=7.3,FSMIN=7.0,FSMAX=8.6;
 function fixWide(el){el.querySelectorAll('.katex-display').forEach(d=>{d.style.fontSize='';d.style.clear='';const k=d.firstElementChild;if(!k)return;let W=d.clientWidth,w=k.scrollWidth;if(w>W+1&&W/w<.8){d.style.clear='both';W=d.clientWidth;w=k.scrollWidth}if(w>W+1)d.style.fontSize=Math.max(50,Math.floor(W/w*100)-1)+'%'})}
 function fits(el,fs){el.style.setProperty('--fs',fs+'pt');fixWide(el);return el.scrollHeight<=el.clientHeight+1}
 function mk(p,w,r){const el=document.createElement('div');el.className='pb '+UC[SET[p.set][3]]+(isWS(p)?' ws':'');const[wd,ht]=dims(w,r);el.style.width=wd+'mm';el.style.height=ht+'mm';el.style.setProperty('--fw',w===2?'31%':'44%');el.innerHTML=p._html;meas.appendChild(el);return el}
-const CAND=[[1,1],[1,2],[1,3],[2,2],[1,4],[1,5],[2,3],[1,6],[2,4],[2,5],[2,6]];
+const CAND=[];for(let r=1;r<=12;r++)CAND.push([1,r]);for(let r=2;r<=12;r++)CAND.push([2,r]);CAND.sort((a,b)=>a[0]*a[1]-b[0]*b[1]);
 function chooseSpan(p){
- for(const fs of [FS0,6.6,FSMIN]){for(const[w,r]of CAND){const el=mk(p,w,r);const ok=fits(el,fs);el.remove();if(ok)return{w,r}}}
- return{w:2,r:6,over:true};
+ for(const fs of [FS0,FSMIN]){for(const[w,r]of CAND){const el=mk(p,w,r);const ok=fits(el,fs);el.remove();if(ok)return{w,r}}}
+ return{w:2,r:12,over:true};
 }
 /* ---------- prepare html + KaTeX ---------- */
-const order=[];PARTS.forEach((pt,i)=>pt[1].forEach(sid=>G.P.filter(p=>p.set===sid).forEach(p=>{p._part=i;order.push(p)})));
+const order=[];PARTS.forEach((pt,i)=>pt[1].forEach(sid=>G.P.filter(p=>p.set===sid&&IN(p)).forEach(p=>{p._part=i;order.push(p)})));
 order.forEach(p=>{const d=document.createElement('div');d.innerHTML=boxHTML(p);renderMathInElement(d,opts);p._html=d.innerHTML});
 await document.fonts.ready;
 order.forEach(p=>Object.assign(p,{_span:chooseSpan(p)}));
 /* ---------- packing ---------- */
-const NR=6;function newGrid(){return{cells:[Array(NR).fill(null),Array(NR).fill(null)],items:[]}}
+const NR=12;function newGrid(){return{cells:[Array(NR).fill(null),Array(NR).fill(null)],items:[]}}
 function place(g,p){const{w,r}=p._span;
  if(w===1){for(let c=0;c<2;c++)for(let y=0;y+r<=NR;y++){let ok=true;for(let k=0;k<r;k++)if(g.cells[c][y+k])ok=false;if(ok){const it={p,c,y,w:1,r};for(let k=0;k<r;k++)g.cells[c][y+k]=it;g.items.push(it);return true}}}
  else{for(let y=0;y+r<=NR;y++){let ok=true;for(let k=0;k<r;k++)if(g.cells[0][y+k]||g.cells[1][y+k])ok=false;if(ok){const it={p,c:0,y,w:2,r};for(let k=0;k<r;k++){g.cells[0][y+k]=it;g.cells[1][y+k]=it}g.items.push(it);return true}}}
@@ -265,48 +300,26 @@ PARTS.forEach((pt,pi)=>{const list=order.filter(p=>p._part===pi);let cur=newGrid
 const out=document.getElementById('out');
 const PN={n:0};
 function pageEl(title,right){const pg=document.createElement('div');pg.className='page';PN.n++;pg.innerHTML=`<div class="phead"><b>기하 기말 해설집</b><span>${title}</span><span class="sp"></span><span>${right||''}</span><span class="pn">${PN.n}</span></div>`;out.appendChild(pg);return pg}
-/* cover + concept + stuck pages are built first so numbering is right */
+/* 앞부분은 문제 쪽보다 먼저 만들어야 쪽 번호가 맞아 */
 const front=[];
-/* -- cover -- */
-{const pg=pageEl('표지 · 사용법');front.push(pg);const d=document.createElement('div');d.className='cover cv';
- d.innerHTML=String.raw`<h1>기하 기말 수행평가 해설집</h1><div class="sub">천재 고등 기하 (전인태) p.10~179 · 학습지 (1)~(7) · 2026. 12. 14 (월) 시험용 · 컬러 인쇄 권장 (흑백이면 빨강·파랑 표시를 형광펜으로 따라 칠하기)</div>
- <h2>이 책을 보는 법</h2>
- <table><tr><th style="width:24%">칸 안의 순서</th><td>머리줄(번호·출처·★·개념번호) → 문제 → <b style="color:#d3172a">정답</b> → <span style="background:#fff1a8">🔑 첫 수</span>(가장 먼저 할 일, 이 한 줄만 외워도 반은 풀려) → ✎ 그리는 순서 → ❶❷❸ 풀이 → ⚡쉽게 · ⚠함정 · ↻바꾼다면 → 📌공식</td></tr>
- <tr><th>★</th><td>★★★ 학습지 = 숫자 바꿔서 나올 1순위 · ★★ 교과서 나아가기·도약·대단원 · ★ 교과서 기본. ●●○는 난이도.</td></tr>
- <tr><th>개념번호 C○</th><td>머리줄 오른쪽 흰 칸의 C번호를 앞쪽 <b>개념 종이</b>에서 찾으면 공식과 "그 공식을 쓰는 다른 문제"가 다 나와. 공식을 까먹었으면 개념 종이 → 해당 문제들 한 번에 복습.</td></tr>
- <tr><th>그림 기호</th><td><div class="leg"><span><svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#d3172a" stroke-width="3"/></svg>빨강 굵은 선 = 답에 쓰는 핵심 선</span><span><svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#1d5bd1" stroke-width="1.8" stroke-dasharray="6 4"/></svg>파랑 점선 = 내가 직접 긋는 보조선</span><span><svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4" opacity=".65"/></svg>검정 점선 = 가려진 모서리</span><span><svg width="22" height="10"><rect width="22" height="10" fill="rgba(29,91,209,.16)"/></svg>파랑 면 = 주목할 면</span></div>
- 3D 그림은 <b>① 기본 ② 옆으로 돌린 모습 ③ 위에서 본 모습</b> 세 장. 머릿속에서 돌려 보면서 세 장이 같은 도형인지 대조해 봐.</td></tr></table>
- <h2>벼락치기 2일 계획</h2>
- <table><tr><th style="width:24%">1일차 (토)</th><td>① 개념 종이 전체 1회 소리 내어 읽기(30분) ② <b>Ⅱ 공간도형</b>(제일 약한 곳): 교과서 → 학습지 (4)(5). 그림을 손으로 <b>그리는 순서대로</b> 따라 그리기 ③ Ⅰ 이차곡선 교과서 + 학습지 (1)~(3)의 🔑 첫 수만 형광펜</td></tr>
- <tr><th>2일차 (일)</th><td>① Ⅲ 벡터: 교과서 → 학습지 (6) ② 학습지 (7) 수능 ③ ★★★ 전부 2회차: 정답 가리고 첫 수 → 풀이 순서 말로 설명 ④ 밤: "막혔을 때 순서" 페이지 + 개념 종이만</td></tr>
- <tr><th>시험 당일 아침</th><td>★★★ 칸의 🔑 첫 수 + ⚠ 함정 줄만 훑기. 새 문제 풀지 말기.</td></tr></table>
- <h2>목차</h2><div id="toc"></div>
+/* -- p.1 표지 · 보는 법 · 1분 체크 · 막혔을 때 순서 -- */
+{const pg=pageEl('표지 · 보는 법 · 막혔을 때 순서');front.push(pg);const d=document.createElement('div');d.className='cv';
+ const ln=(st)=>`<svg width="34" height="9" style="vertical-align:middle"><line x1="1" y1="4.5" x2="33" y2="4.5" style="${st}"/></svg>`;
+ const bx=(f)=>`<svg width="22" height="11" style="vertical-align:middle"><defs>${f[0]}</defs><rect x=".5" y=".5" width="21" height="10" fill="${f[1]}" stroke="#888" stroke-width=".6"/></svg>`;
+ d.innerHTML=String.raw`<h1>기하 기말 해설집 <small>흑백 한 권 · 천재 기하 p.10~179 · 학습지 (1)~(7) · 12. 14 (월) 시험</small></h1>
+ <table class="how"><tr><th>칸 안의 순서</th><td>머리줄(번호·출처·★·개념번호) → 문제 → <span class="ans"><span class="k">정답</span>이중 테두리</span> → <span class="first" style="display:inline;border-left-width:.9mm"><span class="lbl">첫 수</span>가장 먼저 할 일</span> → <span class="lbl">그리는 순서</span> → ①②③ 풀이 → <span class="lbl">쉽게</span> <span class="lbl" style="background:#111;color:#fff">함정</span> <span class="lbl">변형</span> → <span class="lbl">공식</span> (C번호 = p.2~3 개념)</td></tr>
+ <tr><th>★ ●</th><td>★★★ 학습지(숫자 바꿔 나올 1순위) · ★★ 교과서 심화·대단원 · ★ 교과서 기초. ●●○ 난이도. 머리줄 번호가 <b>테두리 두 겹</b>이면 학습지 문제.</td></tr>
+ <tr><th>그림 선</th><td><span class="lg">${ln('stroke:#d3172a;stroke-width:3.2')} 굵은 실선 = 답에 쓰는 핵심 선</span><span class="lg">${ln('stroke:#1d5bd1;stroke-width:1.4;stroke-dasharray:7 3.5')} 긴 점선 = 내가 긋는 보조선</span><span class="lg">${ln('stroke:#111;stroke-width:1.1;stroke-dasharray:2.4 2.4;opacity:.75')} 짧은 점선 = 가려진 모서리</span><span class="lg">${ln('stroke:#1d5bd1;stroke-width:1.9;stroke-dasharray:9 2.6 1.5 2.6')} 점-선 = 새로 생기는 원·곡선</span><span class="lg">${bx(['<pattern id="lga" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#1d5bd1" stroke-width=".8"/></pattern>','url(#lga)'])} 빗금 = 주목할 면</span><span class="lg">${bx(['<pattern id="lgb" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4.5" stroke="#d3172a" stroke-width=".8"/><line x1="0" y1="0" x2="4.5" y2="0" stroke="#d3172a" stroke-width=".8"/></pattern>','url(#lgb)'])} 격자 빗금 = 두 번째 면</span><br>3D 그림은 ① 기본 ② 옆으로 돌린 모습 ③ 위에서 본 모습. 세 장이 같은 도형인지 머릿속으로 돌려 대조해. 형광펜은 <b>첫 수</b>와 <b>함정</b>부터.</td></tr>
+ <tr><th>남은 계획</th><td><b>토 밤</b> Ⅰ 이차곡선(p.6~) 첫 수만 형광펜 · <b>일</b> ① 개념 p.2~3 소리 내어 1회 ② Ⅱ 공간도형(약점) — 그림을 <b>그리는 순서대로</b> 손으로 ③ Ⅲ 벡터 → 수능 ④ 기초 연습 p.4 → 정답표 p.5에 채점 ⑤ 밤: 정답표에 ✕·다시 표시한 것만 · <b>월 아침</b> 이 쪽 + <span class="lbl" style="background:#111;color:#fff">함정</span>만 훑기. 새 문제 풀지 않기.</td></tr>
+ <tr><th>차례</th><td id="toc"></td></tr></table>
  <h2>시험장 1분 체크 — 자주 틀리는 것</h2>
- <table><tr><td style="width:50%">① 타원 \(c^2=a^2-b^2\), 쌍곡선 \(c^2=a^2+b^2\) (헷갈리면 "타원은 빼기")</td><td>② 포물선 \(y^2=4px\)에서 계수는 \(4p\). \(y^2=12x\)면 \(p=3\)</td></tr>
- <tr><td>③ 점근선은 우변을 0으로 → \(y=\pm\frac bax\)</td><td>④ 접선 공식: 타원 \(+b^2\), 쌍곡선 \(-b^2\), 포물선은 하나뿐</td></tr>
+ <table class="chk"><tr><td>① 타원 \(c^2=a^2-b^2\), 쌍곡선 \(c^2=a^2+b^2\) ("타원은 빼기")</td><td>② 포물선 \(y^2=4px\)에서 계수는 \(4p\). \(y^2=12x\)면 \(p=3\)</td></tr>
+ <tr><td>③ 점근선은 우변을 0으로 → \(y=\pm\frac bax\)</td><td>④ 접선: 타원 \(+b^2\), 쌍곡선 \(-b^2\), 포물선은 하나뿐</td></tr>
  <tr><td>⑤ \((x+2)^2\)이면 \(-2\)만큼 이동 (부호 반대)</td><td>⑥ 두 직선이 이루는 각은 \(0^\circ\sim90^\circ\) → cos에 절댓값</td></tr>
  <tr><td>⑦ 직선과 평면의 각은 sin, 두 평면의 각은 법선끼리 cos</td><td>⑧ 정사영 넓이 = 원래 × cos (그림자가 더 작아)</td></tr>
- <tr><td>⑨ \(m:n\) 내분점은 먼 쪽 끝에 큰 수: \(\frac{mB+nA}{m+n}\)</td><td>⑩ 크기가 나오면 제곱, 수직이면 내적 0</td></tr></table>`;
- renderMathInElement(d,opts);
- pg.appendChild(d)}
-/* -- concept pages -- */
-const UNITC={'Ⅰ':'var(--u1)','공통':'#444','Ⅱ':'var(--u2)','Ⅲ':'var(--u3)'};
-const UNITN={'Ⅰ':'Ⅰ 이차곡선','공통':'공통 도구 (어느 단원에나)','Ⅱ':'Ⅱ 공간도형과 공간좌표','Ⅲ':'Ⅲ 벡터'};
-function refStr(c){const ps=REF[c]||[];const by={};ps.forEach(p=>{(by[p.set]=by[p.set]||[]).push(p)});
- return Object.entries(by).map(([sid,l])=>`<b>${SET[sid][2]}</b>${l.map(p=>p.no).join(',')}`).join(' · ')||'—'}
-let conHTML='';let lastU='';
-CON.forEach(c=>{if(c[1]!==lastU){conHTML+=`<div class="cu" style="background:${UNITC[c[1]]}">${UNITN[c[1]]}</div>`;lastU=c[1]}
- conHTML+=`<div class="ci"><div class="h"><span class="code" style="background:${UNITC[c[1]]}">${c[0]}</span><span class="nm">${c[2]}</span></div><div class="f">${c[3]}</div><div class="rf">→ 쓰는 문제 (${(REF[c[0]]||[]).length}): ${refStr(c[0])}</div></div>`});
-{let fs=8.2;const host=document.createElement('div');renderMathInElement((()=>{host.innerHTML=conHTML;return host})(),opts);conHTML=host.innerHTML;
- /* paginate concepts: fill 2-column pages */
- const items=[...host.children];let i=0;
- while(i<items.length){const pg=pageEl('개념 종이 — 공식과 쓰는 문제','머리줄의 C번호로 찾기');front.push(pg);const wrap=document.createElement('div');wrap.className='cpage';wrap.style.setProperty('--cfs','7.5pt');pg.appendChild(wrap);
-  while(i<items.length){wrap.appendChild(items[i]);if(wrap.scrollWidth>wrap.clientWidth+2){wrap.removeChild(items[i]);break}i++}
-  if(!wrap.children.length){wrap.appendChild(items[i]);i++}}
-}
-/* -- stuck page -- */
-{const pg=pageEl('막혔을 때 순서 (시험장에서 머릿속으로 이 순서대로)');front.push(pg);const d=document.createElement('div');d.className='stuck';d.style.cssText='columns:2;column-gap:4mm;flex:1';
- d.innerHTML=String.raw`<div class="blk"><h3 style="color:var(--u1)">Ⅰ 이차곡선</h3><ol>
+ <tr><td>⑨ \(m:n\) 내분점은 먼 쪽 끝에 큰 수: \(\frac{mB+nA}{m+n}\)</td><td>⑩ 크기가 나오면 제곱, 수직이면 내적 0</td></tr></table>
+ <h2>막혔을 때 순서 — 시험장에서 머릿속으로 이 순서대로</h2>
+ <div class="stuck"><div class="blk"><h3 style="color:var(--u1)">Ⅰ 이차곡선</h3><ol>
  <li>식을 <b>표준형</b>으로: 완전제곱, 우변 1로 나누기. 옆에 \(a,b,c\) 또는 \(p\)를 표로 적어. <span class="cc">C3 C6 C10</span></li>
  <li>포물선 \(c\)는 없음, 타원 \(c^2=a^2-b^2\), 쌍곡선 \(c^2=a^2+b^2\). <b>초점 좌표를 그림에 찍기.</b></li>
  <li><b>"초점까지 거리"</b>가 보이면 정의: 포물선 → 준선까지 거리 / 타원 → 합 \(2a\) / 쌍곡선 → 차 \(2a\). 두 초점 모두 잇기. <span class="cc">C2 C7 C11</span></li>
@@ -331,19 +344,59 @@ CON.forEach(c=>{if(c[1]!==lastU){conHTML+=`<div class="cu" style="background:${U
  <li>계수가 섞인 식 → 묶어서 <b>내분점 하나</b>로. \(\vec{PA}\cdot\vec{PB}\) → 중점. <span class="cc">C52 C61</span></li>
  <li>직선은 방향벡터, 평면은 법선벡터부터 적기. 위의 점은 \(t\)로 두고 대입. <span class="cc">C57 C58 C59</span></li>
  <li>\(|\vec p-\vec c|=r\), \((\vec p-\vec a)\cdot(\vec p-\vec b)=0\)은 원·구. <span class="cc">C60</span></li></ol></div>
- <div class="blk"><h3>모든 문제 공통</h3><ol><li>조건을 그림 옆에 번호 붙여 적기 → 안 쓴 조건이 남았으면 그게 열쇠.</li><li>답이 나오면 그림과 대조(길이가 너무 길지 않은지, 각이 예각인지).</li><li>객관식은 선택지 값 대입으로 검산.</li></ol></div>`;
- renderMathInElement(d,opts);const g=pg;g.appendChild(d)}
+ <div class="blk"><h3>모든 문제 공통</h3><ol><li>조건을 그림 옆에 번호 붙여 적기 → 안 쓴 조건이 남았으면 그게 열쇠.</li><li>답이 나오면 그림과 대조(길이가 너무 길지 않은지, 각이 예각인지).</li><li>객관식은 선택지 값 대입으로 검산.</li></ol></div></div>`;
+ renderMathInElement(d,opts);pg.appendChild(d);fillPage(pg,d,7.6,9.8)}
+/* -- p.2~3 개념 (웹 공식집 + 개념 종이) -- */
+const UNITN={'Ⅰ':'Ⅰ 이차곡선 (교과서 p.10~67)','공통':'공통 도구 (어느 단원에나)','Ⅱ':'Ⅱ 공간도형과 공간좌표 (p.70~113)','Ⅲ':'Ⅲ 벡터 (p.114~179)'};
+const PGREF={C1:'p.11',C2:'p.11',C6:'p.27',C7:'p.27',C10:'p.43',C11:'p.43',C12:'p.48',C33:'p.77~',C34:'p.80',C35:'p.81~',C36:'p.82~87',C37:'p.91',C38:'p.92~',C39:'p.95~',C40:'p.92~',C41:'p.100~',C50:'p.117~',C51:'p.124',C52:'p.133~',C53:'p.136',C54:'p.142',C55:'p.145~',C57:'p.155',C58:'p.160~',C59:'p.165',C60:'p.167~'};
+const EXTRA_F={C52:String.raw`중점 M: \(\vec{PA}+\vec{PB}=2\vec{PM}\).`};
+const samFig=()=>fig({p:{P:[0,0,2.6],O:[0,0,0],H:[1.8,1.1,0],_l1:[0.9,2.6,0],_l2:[2.7,-.4,0]},lab:{'α':[-1.2,2.4,0],l:[2.9,-.7,0]},poly:[[[[-1.6,-1.2,0],[3.4,-1.2,0],[3.4,3.2,0],[-1.6,3.2,0]],'pl']],seg:[['_l1','_l2','e'],['P','O','k'],['O','H','a'],['P','H','a']]},{W:300,H:200,fs:17});
+function refStr(c){const ps=REF[c]||[];const by={};ps.forEach(p=>{(by[p.set]=by[p.set]||[]).push(p)});
+ return Object.entries(by).map(([sid,l])=>`<b>${SET[sid][2]}</b>${l.map(noT).join(',')}`).join(' · ')||'—'}
+let conHTML='';let lastU='';
+CON.forEach(c=>{if(c[1]!==lastU){conHTML+=`<div class="cu">${UNITN[c[1]]}</div>`;lastU=c[1]}
+ conHTML+=`<div class="ci">${c[0]==='C33'?`<div class="cfig">${samFig()}</div>`:''}<div class="h"><span class="code">${c[0]}</span><span class="nm">${c[2]}</span>${PGREF[c[0]]?`<span class="pg">${PGREF[c[0]]}</span>`:''}</div><div class="f">${c[3]}${EXTRA_F[c[0]]?' '+EXTRA_F[c[0]]:''}</div><div class="rf">→ (${(REF[c[0]]||[]).length}) ${refStr(c[0])}</div></div>`});
+{const host=document.createElement('div');host.innerHTML=conHTML;renderMathInElement(host,opts);
+ const items=[...host.children];
+ /* 2쪽 안에 들어가는 가장 큰 글씨로 */
+ const tryFs=fs=>{const made=[];let i=0;
+  while(i<items.length){const pg=pageEl('개념 · 공식 — 쓰는 문제 번호까지','문제 머리줄의 C번호로 찾기');made.push(pg);const wrap=document.createElement('div');wrap.className='cpage';wrap.style.fontSize=fs+'pt';pg.appendChild(wrap);
+   while(i<items.length){wrap.appendChild(items[i]);if(wrap.scrollWidth>wrap.clientWidth+2){wrap.removeChild(items[i]);break}i++}
+   if(!wrap.children.length){wrap.appendChild(items[i]);i++}}
+  return made};
+ let made=null;for(let fs=9.4;fs>=7.2;fs-=0.15){made=tryFs(fs);if(made.length<=2)break;made.forEach(pg=>{pg.remove();PN.n--})}
+ front.push(...made);
+}
+/* -- p.4 기초 연습 (웹 '기초 연습' 12유형) -- */
+const gcdN=(a,b)=>b?gcdN(b,a%b):Math.abs(a);
+function numTxt(x){const sg=x<0?'−':'';x=Math.abs(x);if(Math.abs(x-Math.round(x))<1e-9)return sg+Math.round(x);
+ for(let d=2;d<=40;d++){const v=x*d;if(Math.abs(v-Math.round(v))<1e-9){const n=Math.round(v),g=gcdN(n,d);return sg+(n/g)+'/'+(d/g)}}
+ for(let d=1;d<=40;d++){const v=x*x*d*d;if(Math.abs(v-Math.round(v))<1e-7){let n=Math.round(v),o=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){o*=i;n/=i*i}const g=gcdN(o,d);o/=g;const dd=d/g;return sg+(o===1?'':o)+'√'+n+(dd===1?'':'/'+dd)}}
+ return sg+x.toFixed(3)}
+const cleanQ=q=>q.replace(/(^|[\s(])1([xyz])/g,'$1$2').replace(/-/g,'−');
+{const pg=pageEl('기초 연습 — 교과서 기초 유형, 숫자만 바꿔서','정답·풀이는 맨 아래');front.push(pg);
+ const DRL=Object.values(window.DRILL).map(v=>({n:v.n,qs:[v.g(),v.g(),v.g()]}));
+ let h='<div class="drill">'+DRL.map((t,i)=>`<div class="db"><div class="dh"><span class="code">${i+1}</span>${esc(t.n)}</div><ol>${t.qs.map(q=>`<li>${esc(cleanQ(q.q))}<span class="dl">${q.f.map(f=>esc(f)+' = <i></i>').join('')}</span></li>`).join('')}</ol></div>`).join('')+'</div>';
+ h+='<div class="dans"><div class="dah">정답 · 풀이 (먼저 풀고 보기) — 풀이는 각 유형 1번 것, 2·3번도 같은 방법</div>'+DRL.map((t,i)=>`<p><b>${i+1}.</b> ${t.qs.map((q,j)=>`<b>(${j+1})</b> ${q.f.map((f,k)=>esc(f)+' = '+numTxt(q.a[k])).join(', ')}`).join(' ')} <span>· 풀이: ${esc(cleanQ(t.qs[0].s))}</span></p>`).join('')+'</div>';
+ const d=document.createElement('div');d.className='drillpg';d.innerHTML=h;pg.appendChild(d);fillPage(pg,d,6.8,9.5)}
+/* -- p.5 정답표 · 오답 체크 (뺀 기초 문제도 정답은 남김) -- */
+{const pg=pageEl('정답표 · 오답 체크 (192문제 전부)','맞 · 틀 · 다(다시) 칸에 표시');front.push(pg);
+ let h=`<p class="kn">회색 칸 = 이 책에서 해설을 뺀 교과서 기초 문제. 교과서로 풀고 여기서 채점하고, 막히면 → 의 <b>같은 유형</b> 문제 풀이를 봐.</p><div class="key">`;
+ Object.keys(SET).forEach(sid=>{const ps=G.P.filter(p=>p.set===sid);if(!ps.length)return;
+  h+=`<div class="kh">${esc(SET[sid][0])} <small>${esc(SET[sid][1])}</small></div>`+ps.map(p=>`<div class="kc${IN(p)?'':' out'}"><b>${esc(noT(p))}</b><span class="ka">${p.key||p.ans}${IN(p)?'':` <span class="ko">→ ${esc(short(SAME[p.id]))}</span>`}</span><span class="cb"><i>맞</i><i>틀</i><i>다</i></span></div>`).join('')});
+ const d=document.createElement('div');d.className='keypg';d.innerHTML=h+'</div>';renderMathInElement(d,opts);pg.appendChild(d);fillPage(pg,d,6.2,8.5)}
+/* 앞부분 쪽: 내용이 쪽을 꽉 채우도록 글씨 키우기 */
+function fillPage(pg,el,lo,hi){const ok=f=>{el.style.fontSize=f+'pt';return pg.scrollHeight<=pg.clientHeight+1};if(ok(hi))return;for(let k=0;k<9;k++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}ok(lo)}
 /* -- problem pages -- */
 const tocRows=[];
 pages.forEach(({part,g})=>{const pg=pageEl(PARTS[part][0]);const grid=document.createElement('div');grid.className='grid';pg.appendChild(grid);
  if(!tocRows[part])tocRows[part]=PN.n;
  const seen=new Set();
  g.items.forEach(it=>{const p=it.p;const el=document.createElement('div');el.className='pb '+UC[SET[p.set][3]]+(isWS(p)?' ws':'');el.style.gridColumn=it.w===2?'1 / 3':(it.c+1);el.style.gridRow=`${it.y+1} / ${it.y+it.r+1}`;el.style.setProperty('--fw',it.w===2?'31%':'44%');el.innerHTML=p._html;el.dataset.id=p.id;grid.appendChild(el);p._el=el});
- for(let c=0;c<2;c++)for(let y=0;y<NR;y++)if(!g.cells[c][y]){const m=document.createElement('div');m.className='memo';m.style.gridColumn=c+1;m.style.gridRow=y+1;m.textContent='✎ 연습 칸 — 위 문제 그림을 보지 않고 다시 그려 보기';grid.appendChild(m)}
- const sets=[...new Set(g.items.map(it=>SET[it.p.set][0]))];pg.querySelector('.phead span:nth-child(4)').textContent=sets.join(' · ');
+  const sets=[...new Set(g.items.map(it=>SET[it.p.set][0]))];pg.querySelector('.phead span:nth-child(4)').textContent=sets.join(' · ');
 });
 /* toc */
-document.getElementById('toc').innerHTML=`<table><tr><th>개념 종이</th><td>${front.length>2?'p.2~'+(front.length-1):'p.2'}</td><th>막혔을 때 순서</th><td>p.${front.length}</td></tr>${PARTS.map((pt,i)=>`<tr><th>${pt[0]}</th><td colspan="3">p.${tocRows[i]} ~ · ${pt[1].map(s=>SET[s][0]+' ('+G.P.filter(p=>p.set===s).length+')').join(', ')}</td></tr>`).join('')}</table><p style="margin:1mm 0 0">총 ${G.P.length}문제 · ${PN.n}쪽</p>`;
+document.getElementById('toc').innerHTML=`개념·공식 p.2~${front.length-2} · 기초 연습 p.${front.length-1} · 정답표 p.${front.length} · `+PARTS.map((pt,i)=>`<b>${pt[0].split(' — ')[0]}</b> p.${tocRows[i]}~`).join(' · ')+` · 해설 ${order.length}문제 (정답은 ${G.P.length}문제 전부) · 총 ${PN.n}쪽`;
 /* ---------- grow fonts to fill each cell ---------- */
 function grow(el){let lo=FSMIN,hi=FSMAX;if(fits(el,hi))return[hi,true];
  for(let k=0;k<8;k++){const m=(lo+hi)/2;if(fits(el,m))lo=m;else hi=m}
@@ -352,11 +405,6 @@ const over=el=>el.scrollHeight>el.clientHeight+1||[...el.querySelectorAll('.kate
 order.forEach(p=>{if(p._el)p._g=grow(p._el)});
 await document.fonts.ready;await new Promise(r=>setTimeout(r,300));
 order.forEach(p=>{const el=p._el;if(el&&over(el))p._g=grow(el)});
-/* ruled practice pad: measured in place (it clears floats) */
-order.forEach(p=>{const el=p._el;if(!el)return;const d=document.createElement('div');d.className='pad';d.style.height='0mm';d.innerHTML='<span>✎ 정답·풀이 가리고 첫 수부터 다시 써 보기</span>';el.appendChild(d);
- let left=(el.clientHeight-d.offsetTop)/MM-1.2-.6-.4;if(left<8){d.remove();return}
- let h=left;for(let k=0;k<6;k++){d.style.height=h+'mm';if(!over(el))break;h-=1}
- if(over(el)||h<6)d.remove()});
 const report=order.filter(p=>p._el).map(p=>[p.id,+p._g[0].toFixed(2),over(p._el)?'OVERFLOW':'']);
 window.__REPORT={pages:PN.n,report,spans:order.map(p=>[p.id,p._span.w,p._span.r,p._span.over?'over':''])};
 window.__DONE=true;
