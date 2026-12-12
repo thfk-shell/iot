@@ -315,7 +315,8 @@ function pack(F){const cols=[];let col=null;const newCol=()=>{col={items:[],used
 const FRONTN=5;
 /* 쪽수 한도 안에서 가장 큰 기본 글씨 */
 let F=7.3,cols=null;
-for(let f=8.6;f>=7.29;f-=0.1){const c=pack(f);if(FRONTN+Math.ceil(c.length/2)<=PAGEBUDGET||f<7.35){F=f;cols=c;break}}
+/* 마지막 쪽에 빈 단이 하나 남아야(홀수 단) '기초 연습 2회차'가 들어가 → 홀수 단을 먼저 찾고, 없으면 아무거나 */
+for(const needOdd of [true,false]){for(let f=8.6;f>=7.29;f-=0.1){const c=pack(f);if((FRONTN+Math.ceil(c.length/2)<=PAGEBUDGET&&(!needOdd||c.length%2))||(!needOdd&&f<7.35)){F=f;cols=c;break}}if(cols)break}
 CARDS.forEach(c=>c._used=cols.some(col=>col.items.includes(c)));const placedCards=CARDS.filter(c=>c._used).map(c=>c.id);
 cols.forEach(col=>{let L=COLH-col.used;const bx=col.items.filter(x=>!x._card);
  bx.forEach(p=>{p._lvl=0;p._hl=[p._h,natH(p,F,1),natH(p,F,2)]});
