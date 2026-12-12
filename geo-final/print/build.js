@@ -10,7 +10,7 @@ if(!KX||!FD){console.error('KATEX_DIR, FONT_DIR 환경 변수가 필요해요');
  pg.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});
  await pg.route('https://cdnjs.cloudflare.com/**',r=>{const u=r.request().url();const f=path.join(KX,u.split('/KaTeX/0.16.9/')[1]);r.fulfill({path:f})});
  await pg.route('https://fonts.local/**',r=>{const f=path.join(FD,r.request().url().split('fonts.local/')[1]);r.fulfill({path:f})});
- await pg.goto('file://'+path.join(__dirname,'print.html'));
+ await pg.goto('file://'+path.join(__dirname,'print.html'),{waitUntil:'domcontentloaded'});
  await pg.waitForFunction('window.__DONE===true',null,{timeout:600000});
  const err=await pg.evaluate('window.__ERR');if(err){console.log('ERR',err);process.exit(1)}
  const rep=await pg.evaluate('window.__REPORT');
